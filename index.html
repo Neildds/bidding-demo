@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招投标平台 — COP平台原型</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-card: #ffffff;
+    --bg-sidebar: #1a2332;
+    --bg-sidebar-active: #2d3e5f;
+    --bg-header: #ffffff;
+    --bg-hover: #ece8df;
+    --bg-domain-public: #e8f5e9;
+    --bg-domain-group: #fff8e1;
+    --bg-domain-scene: #e3f2fd;
+    --border-public: #4caf50;
+    --border-group: #ff9800;
+    --border-scene: #2196f3;
+    --text: #1a2332;
+    --text-secondary: #5a6a7e;
+    --text-light: #8a9aaa;
+    --text-sidebar: #c8d0da;
+    --text-sidebar-active: #ffffff;
+    --accent: #c5a572;
+    --accent-dark: #a68a4f;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    --radius: 6px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Layout ===== */
+  .app { display:flex; min-height:100vh; }
+
+  .sidebar {
+    width: 200px;
+    background: var(--bg-sidebar);
+    color: var(--text-sidebar);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-header .logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .sidebar-header .subtitle {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-nav { padding: 10px 0; flex:1; }
+  .sidebar-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-sidebar);
+    transition: all .15s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar-nav-item:hover { background: rgba(255,255,255,0.05); color:#fff; }
+  .sidebar-nav-item.active {
+    background: var(--bg-sidebar-active);
+    color: var(--text-sidebar-active);
+    border-left-color: var(--accent);
+  }
+  .sidebar-nav-item .icon { font-size: 16px; width:20px; text-align:center; }
+
+  .sidebar-footer {
+    padding: 12px 18px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .sidebar-user { display:flex; align-items:center; gap:8px; }
+  .sidebar-user .avatar {
+    width:28px; height:28px; border-radius:50%;
+    background: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:#fff; font-weight:600;
+  }
+
+  .main {
+    flex:1;
+    margin-left: 200px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--bg-header);
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e0ddd5;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid #d8d4ca;
+    border-radius: 20px;
+    padding: 6px 16px;
+    width: 320px;
+  }
+  .topbar-search input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    flex: 1;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .topbar-search .search-icon { font-size: 14px; color: var(--text-light); }
+
+  .content { padding: 24px; flex:1; }
+
+  /* ===== Page Switcher ===== */
+  .page-switcher {
+    display: flex;
+    gap: 0;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0ddd5;
+  }
+  .page-tab {
+    padding: 8px 20px 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all .15s;
+  }
+  .page-tab:hover { color: var(--text); }
+  .page-tab.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .page-tab .tab-icon { margin-right: 6px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== Page 1: 招投标信息推送 ===== */
+  .info-stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 12px 18px;
+    min-width: 130px;
+    flex: 1;
+  }
+  .stat-card .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .stat-card.accent .stat-value { color: var(--accent-dark); }
+  .stat-card.green .stat-value { color: #2e7d32; }
+  .stat-card.blue .stat-value { color: #1565c0; }
+
+  .info-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .info-search {
+    flex: 1;
+    min-width: 260px;
+    position: relative;
+  }
+  .info-search input {
+    width: 100%;
+    padding: 9px 16px 9px 38px;
+    border: 1px solid #d8d4ca;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: var(--bg-card);
+    transition: border-color .15s;
+  }
+  .info-search input:focus { border-color: var(--accent); }
+  .info-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 16px;
+  }
+  .info-toolbar select {
+    padding: 8px 12px;
+    border: 1px solid #d8d4ca;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg-card);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .export-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    transition: all .12s;
+  }
+  .export-btn:hover { background: var(--accent-dark); }
+
+  .info-table-wrap {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 1050px;
+  }
+  .info-table th {
+    background: var(--bg-hover);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 1px solid #ece8df;
+  }
+  .info-table th.sortable { cursor: pointer; user-select: none; }
+  .info-table th.sortable:hover { color: var(--accent-dark); }
+  .info-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0ede5;
+    vertical-align: middle;
+  }
+  .info-table tbody tr:hover td { background: #faf8f3; }
+  .info-table .title-cell {
+    font-weight: 500;
+    color: var(--text);
+    max-width: 300px;
+    line-height: 1.5;
+  }
+  .info-table .kw-cell {
+    color: var(--text-secondary);
+    font-size: 12px;
+    max-width: 160px;
+  }
+  .info-table .date-cell { white-space: nowrap; color: var(--text-secondary); }
+
+  .badge {
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-weight: 500;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .badge.participated { background: #e3f2fd; color: #1565c0; }
+  .badge.not-participated { background: #f5f5f5; color: #757575; }
+  .badge.pending { background: #fff8e1; color: #e65100; }
+  .badge.won { background: #e8f5e9; color: #2e7d32; }
+  .badge.lost { background: #ffebee; color: #c62828; }
+  .badge.waiting { background: #e3f2fd; color: #1565c0; }
+  .badge.none { background: #f5f5f5; color: #9e9e9e; }
+
+  .group-mini-tag {
+    font-size: 11px;
+    background: #f3e5f5;
+    color: #7b1fa2;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  /* ===== Page 2: 场景模板库 ===== */
+  .page2-layout { display: flex; gap: 20px; }
+
+  .page2-left {
+    width: 260px;
+    flex-shrink: 0;
+  }
+
+  .selector-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .selector-card-header {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+    border-bottom: 1px solid #ece8df;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .selector-list { padding: 6px 0; }
+  .selector-item {
+    padding: 8px 14px 8px 24px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    transition: all .12s;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .selector-item:hover { background: var(--bg-hover); }
+  .selector-item.active {
+    background: var(--bg-domain-scene);
+    color: var(--border-scene);
+    font-weight: 600;
+  }
+  .selector-item .item-count {
+    font-size: 11px;
+    color: var(--text-light);
+    background: #eee;
+    padding: 1px 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .selector-item.active .item-count {
+    background: var(--border-scene);
+    color: #fff;
+  }
+  .selector-item .item-count.pending-tag {
+    background: #f5f5f5;
+    color: #9e9e9e;
+  }
+  .selector-empty {
+    padding: 16px 14px;
+    font-size: 12px;
+    color: var(--text-light);
+    text-align: center;
+  }
+
+  .page2-right {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .document-header {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .document-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .document-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+  .document-meta .meta-tag {
+    background: var(--bg-hover);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .module-list {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .module-list-header {
+    padding: 10px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+    border-bottom: 1px solid #ece8df;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .module-list-header .expand-all {
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--accent-dark);
+  }
+
+  .module-item {
+    border-bottom: 1px solid #f0ede5;
+    transition: all .12s;
+  }
+  .module-item:last-child { border-bottom: none; }
+  .module-item:hover { background: var(--bg-hover); }
+
+  .module-header {
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .module-number {
+    width: 26px; height: 26px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .module-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .module-domain-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 500;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .module-domain-tag.domain-public, .info-card .domain-public.standalone { background: var(--bg-domain-public); color: #2e7d32; border: 1px solid var(--border-public); }
+  .module-domain-tag.domain-group { background: var(--bg-domain-group); color: #e65100; border: 1px solid var(--border-group); }
+  .module-domain-tag.domain-scene { background: var(--bg-domain-scene); color: #1565c0; border: 1px solid var(--border-scene); }
+  .domain-mix { background: #f5f5f5; color: #757575; border:1px solid #bbb; }
+  .tag-pending { background: #f5f5f5; color: #9e9e9e; border:1px solid #ccc; }
+  .domain-mix-pg { background: #f1f8e9; color: #558b2f; border:1px dashed #8bc34a; }
+  .domain-mix-ps { background: #e8eaf6; color: #3949ab; border: 1px dashed #5c6bc0; }
+  .domain-mix-gs { background: #fff3e0; color: #d84315; border: 1px dashed #ff7043; }
+
+  .domain-legend {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .domain-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+  }
+  .domain-dot { width: 8px; height: 8px; border-radius: 2px; }
+  .domain-dot.public { background: var(--border-public); }
+  .domain-dot.group { background: var(--border-group); }
+  .domain-dot.scene { background: var(--border-scene); }
+  .domain-dot.mix { background: linear-gradient(135deg, #8bc34a 50%, #5c6bc0 50%); }
+
+  .module-expand-icon {
+    font-size: 12px;
+    color: var(--text-light);
+    transition: transform .2s;
+  }
+  .module-item.expanded .module-expand-icon { transform: rotate(90deg); }
+
+  .module-body {
+    display: none;
+    padding: 0 18px 16px 56px;
+  }
+  .module-item.expanded .module-body { display: block; }
+
+  .module-section { margin-bottom: 14px; }
+  .module-section:last-child { margin-bottom: 0; }
+  .module-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .module-section-content {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .module-section-content .answer-text {
+    background: #f8f6f0;
+    padding: 10px 14px;
+    border-radius: 4px;
+    border-left: 3px solid var(--accent);
+    margin-top: 4px;
+  }
+  .empty-content {
+    color: var(--text-light);
+    font-size: 12px;
+    font-style: italic;
+  }
+  .empty-state {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 2;
+  }
+  .empty-state span { font-size: 12px; color: var(--text-light); }
+
+  /* ===== Page 3: 标书资料库 ===== */
+  .page3-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .page3-search {
+    flex: 1;
+    min-width: 300px;
+    position: relative;
+  }
+  .page3-search input {
+    width: 100%;
+    padding: 10px 16px 10px 38px;
+    border: 1px solid #d8d4ca;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: var(--bg-card);
+    transition: border-color .15s;
+  }
+  .page3-search input:focus { border-color: var(--accent); }
+  .page3-search .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    font-size: 16px;
+  }
+  .page3-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .page3-filter select {
+    padding: 8px 12px;
+    border: 1px solid #d8d4ca;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg-card);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .page2-domain-filter {
+    display: flex;
+    gap: 4px;
+  }
+  .domain-filter-btn {
+    padding: 6px 12px;
+    border: 1px solid #d8d4ca;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    transition: all .12s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .domain-filter-btn.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .domain-filter-btn .dot {
+    width: 7px; height: 7px; border-radius: 2px;
+  }
+
+  .page2-results-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+  .page2-results-info b { color: var(--text); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px;
+  }
+
+  .info-card {
+    background: var(--bg-card);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow .2s, transform .2s;
+    cursor: pointer;
+    border-top: 3px solid transparent;
+  }
+  .info-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+  .info-card.domain-public { border-top-color: var(--border-public); }
+  .info-card.domain-group { border-top-color: var(--border-group); }
+  .info-card.domain-scene { border-top-color: var(--border-scene); }
+  .info-card.domain-mix { border-top-color: #999; }
+
+  .card-tags {
+    padding: 10px 14px 0;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .card-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .card-tag.domain-public { background: var(--bg-domain-public); color: #2e7d32; }
+  .card-tag.domain-group { background: var(--bg-domain-group); color: #e65100; }
+  .card-tag.domain-scene { background: var(--bg-domain-scene); color: #1565c0; }
+  .card-tag.customer-group { background: #f3e5f5; color: #7b1fa2; }
+  .card-tag.scenario { background: #e0f2f1; color: #00695c; }
+
+  .card-body { padding: 10px 14px 12px; }
+  .card-question {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .card-answer-preview {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    padding: 0 14px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .card-footer-left { display:flex; gap:10px; align-items:center; }
+  .card-footer-right { display:flex; gap:6px; }
+  .card-action-btn {
+    padding: 4px 10px;
+    border: 1px solid #d8d4ca;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all .12s;
+    font-family: inherit;
+  }
+  .card-action-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+  .card-action-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .card-action-btn.primary:hover { background: var(--accent-dark); }
+
+  /* ===== Page 4: 优秀案例库 ===== */
+  .page3-toolbar2 {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .case-group-section { margin-bottom: 24px; }
+  .case-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 8px;
+    border-bottom: 1px solid #e0ddd5;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .case-group-header .group-icon { font-size: 18px; }
+  .case-group-header .group-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .case-group-header .group-count {
+    font-size: 12px;
+    color: var(--text-light);
+    background: var(--bg-hover);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .case-group-header .toggle-icon {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-light);
+    transition: transform .2s;
+  }
+  .case-group-section.collapsed .toggle-icon { transform: rotate(-90deg); }
+  .case-group-section.collapsed .case-grid { display: none; }
+
+  .case-card {
+    background: var(--bg-card);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow .2s, transform .2s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .case-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-1px);
+  }
+  .case-card-banner { height: 4px; background: var(--accent); }
+  .case-card-body { padding: 14px 16px 12px; flex: 1; }
+  .case-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .case-card-scenario { font-size: 12px; margin-bottom: 8px; }
+  .case-card-scenario .scenario-tag {
+    background: #e0f2f1;
+    color: #00695c;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .case-card-chapters {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+  .case-card-chapters .chapter-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  .case-card-footer {
+    padding: 8px 16px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .case-card-footer .case-meta { display: flex; gap: 10px; align-items: center; }
+  .case-card-footer .case-actions { display: flex; gap: 6px; }
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .result-badge.won { background: #e8f5e9; color: #2e7d32; }
+  .result-badge.shortlisted { background: #fff8e1; color: #e65100; }
+
+  /* ===== Card Detail Modal ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.3);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 680px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  }
+  .modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid #ece8df;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title { font-size: 16px; font-weight: 600; }
+  .modal-close { cursor: pointer; font-size: 20px; color: var(--text-light); }
+  .modal-body { padding: 18px 22px; }
+  .modal-section { margin-bottom: 16px; }
+  .modal-section-label {
+    font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    letter-spacing: 0.5px; margin-bottom: 4px;
+  }
+  .modal-section-content { font-size: 13px; line-height: 1.7; }
+  .modal-footer {
+    padding: 12px 22px;
+    border-top: 1px solid #ece8df;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .replaceable {
+    background: #fff3cd;
+    padding: 0 4px;
+    border-radius: 2px;
+    color: #856404;
+    font-family: monospace;
+    font-size: 12px;
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c0bbb0; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a8a398; }
+  .sidebar::-webkit-scrollbar-thumb { background: #3a4458; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: #4a5468; }
+
+  /* ===== Animations ===== */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .page.active { animation: fadeIn .25s ease; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">招投标平台</div>
+      <div class="subtitle">COP · 投标前辅助平台</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-nav-item active" onclick="sideNav('page1', this)">
+        <span class="icon">📋</span> 招投标信息推送
+      </div>
+      <div class="sidebar-nav-item" onclick="sideNav('page2', this)">
+        <span class="icon">🗂️</span> 场景模板库
+      </div>
+      <div class="sidebar-nav-item" onclick="sideNav('page3', this)">
+        <span class="icon">🔎</span> 标书资料库
+      </div>
+      <div class="sidebar-nav-item" onclick="sideNav('page4', this)">
+        <span class="icon">🏆</span> 优秀案例库
+      </div>
+      <div class="sidebar-nav-item">
+        <span class="icon">💬</span> 反馈中心
+      </div>
+      <div class="sidebar-nav-item">
+        <span class="icon">⚙️</span> 管理后台
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar">经</div>
+        <div>
+          <div style="color:#c8d0da;font-size:12px;">分行经办</div>
+          <div style="font-size:10px;">XX分行 · 张明</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">招投标平台</div>
+      <div class="topbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="搜索资料、问题、答复…" id="globalSearch">
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Page Switcher -->
+      <div class="page-switcher">
+        <div class="page-tab active" onclick="switchPage('page1', this)">
+          <span class="tab-icon">📋</span>招投标信息推送
+        </div>
+        <div class="page-tab" onclick="switchPage('page2', this)">
+          <span class="tab-icon">🗂️</span>场景模板库
+        </div>
+        <div class="page-tab" onclick="switchPage('page3', this)">
+          <span class="tab-icon">🔎</span>标书资料库
+        </div>
+        <div class="page-tab" onclick="switchPage('page4', this)">
+          <span class="tab-icon">🏆</span>优秀案例库
+        </div>
+      </div>
+
+      <!-- ===== PAGE 1: 招投标信息推送 ===== -->
+      <div class="page active" id="page1">
+        <div class="info-stats" id="infoStats"></div>
+
+        <div class="info-toolbar">
+          <div class="info-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索标题、关键词…" id="infoSearch" oninput="filterInfo()">
+          </div>
+          <select id="infoFilterGroup" onchange="filterInfo()">
+            <option value="">全部客群</option>
+            <option value="政府及财税">政府及财税</option>
+            <option value="水利交通及自然资源">水利交通及自然资源</option>
+            <option value="住建">住建</option>
+            <option value="烟草">烟草</option>
+            <option value="科教文体">科教文体</option>
+            <option value="医疗卫生">医疗卫生</option>
+            <option value="部队及公检法">部队及公检法</option>
+            <option value="社保及公共事业">社保及公共事业</option>
+            <option value="社团">社团</option>
+          </select>
+          <select id="infoFilterBranch" onchange="filterInfo()">
+            <option value="">全部分行</option>
+            <option value="北京分行">北京分行</option>
+            <option value="上海分行">上海分行</option>
+            <option value="广州分行">广州分行</option>
+            <option value="深圳分行">深圳分行</option>
+            <option value="杭州分行">杭州分行</option>
+            <option value="南京分行">南京分行</option>
+            <option value="济南分行">济南分行</option>
+            <option value="郑州分行">郑州分行</option>
+            <option value="成都分行">成都分行</option>
+            <option value="昆明分行">昆明分行</option>
+          </select>
+          <select id="infoFilterParticipate" onchange="filterInfo()">
+            <option value="">参与情况</option>
+            <option value="已参与">已参与</option>
+            <option value="待定">待定</option>
+            <option value="未参与">未参与</option>
+          </select>
+          <select id="infoFilterResult" onchange="filterInfo()">
+            <option value="">投标结果</option>
+            <option value="中标">中标</option>
+            <option value="未中标">未中标</option>
+            <option value="待开标">待开标</option>
+          </select>
+          <button class="export-btn">导出Excel</button>
+        </div>
+
+        <div class="info-table-wrap">
+          <table class="info-table">
+            <thead>
+              <tr>
+                <th>标题</th>
+                <th>关键词</th>
+                <th>所属客群</th>
+                <th>一级分行</th>
+                <th class="sortable" id="sortDate" onclick="toggleDateSort()">发布日期 ⇅</th>
+                <th>报名截止</th>
+                <th>是否参与投标</th>
+                <th>投标结果</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="infoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 2: 场景模板库 ===== -->
+      <div class="page" id="page2">
+        <div class="page2-layout">
+          <div class="page2-left">
+            <div class="selector-card">
+              <div class="selector-card-header">📁 选择客群</div>
+              <div class="selector-list" id="groupList"></div>
+            </div>
+            <div class="selector-card">
+              <div class="selector-card-header">📂 选择服务场景</div>
+              <div class="selector-list" id="scenarioList"></div>
+            </div>
+          </div>
+          <div class="page2-right">
+            <div class="document-header" id="templateHeader"></div>
+            <div class="module-list" id="templateModuleWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 3: 标书资料库 ===== -->
+      <div class="page" id="page3">
+        <div class="page3-toolbar">
+          <div class="page3-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索问题、答复、材料名称…" id="cardSearch" oninput="filterCards()">
+          </div>
+          <div class="page3-filter">
+            <select id="filterGroup" onchange="filterCards()">
+              <option value="">全部客群</option>
+              <option value="G1">政府及财税</option>
+              <option value="G2">水利交通及自然资源</option>
+              <option value="G3">住建</option>
+              <option value="G4">烟草</option>
+              <option value="G5">科教文体</option>
+              <option value="G6">医疗卫生</option>
+              <option value="G7">部队及公检法</option>
+              <option value="G8">社保及公共事业</option>
+              <option value="G9">社团</option>
+            </select>
+            <select id="filterScenario" onchange="filterCards()">
+              <option value="">全部服务场景</option>
+              <option value="国库">代理国库集中支付</option>
+              <option value="非税">代理非税收入收缴</option>
+              <option value="专项债">专项债</option>
+              <option value="公积金">住房公积金新增开户</option>
+              <option value="医保">医疗保险基金管理</option>
+            </select>
+          </div>
+          <div class="page2-domain-filter">
+            <div class="domain-filter-btn active" onclick="toggleDomainFilter(this,'all')">
+              <span class="dot" style="background:#999;"></span> 全部
+            </div>
+            <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'public')">
+              <span class="dot" style="background:#4caf50;"></span> 公域
+            </div>
+            <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'group')">
+              <span class="dot" style="background:#ff9800;"></span> 客群域
+            </div>
+            <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'scene')">
+              <span class="dot" style="background:#2196f3;"></span> 场景域
+            </div>
+          </div>
+        </div>
+
+        <div class="page2-results-info" id="resultsInfo">
+          共 <b>8</b> 张卡片
+        </div>
+
+        <div class="card-grid" id="cardGrid">
+
+          <!-- Card 1 -->
+          <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="保密措施 信息安全 数据保护 权限管理 应急响应">
+            <div class="card-tags">
+              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag customer-group">全客群</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明信息安全与保密措施，包括数据保护、权限管理和应急响应机制</div>
+              <div class="card-answer-preview">我行建立了涵盖物理安全、网络安全、数据安全、应用安全和管理安全的五层保密体系：物理安全方面机房门禁管理、监控全覆盖；网络安全方面采用网络隔离、防火墙、入侵检测...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 3份材料</span>
+                <span>📖 2个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn" onclick="openModal()">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="内控制度 风险管理 合规 审计 内控">
+            <div class="card-tags">
+              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag customer-group">全客群</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明内控制度建设情况、风险管理机制及审计监督安排</div>
+              <div class="card-answer-preview">我行建立了完善的内控合规管理体系，涵盖风险识别、评估、控制、监测和整改全流程。主要制度包括《内部控制基本制度》《风险管理办法》《操作风险管理制度》等，已通过内控合规管理有效性评估...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 2份材料</span>
+                <span>📖 1个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="资质 营业执照 金融许可证 荣誉 授权">
+            <div class="card-tags">
+              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag customer-group">全客群</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">提供投标人资质证明、营业执照、金融许可证及相关荣誉</div>
+              <div class="card-answer-preview">我行持有有效营业执照（统一社会信用代码）、金融许可证，具备代理国库集中收付业务资格。相关资质荣誉包括：连续三年获评"最佳政务合作银行"、银行业信息安全等级保护三级认证...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 5份材料</span>
+                <span>📖 1个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="info-card domain-group" data-domain="group" data-group="G1" data-scenario="国库" data-text="业务概述 政府及财税 财政 国库 政务金融">
+            <div class="card-tags">
+              <span class="card-tag domain-group">客群域</span>
+              <span class="card-tag customer-group">政府及财税</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明对政府及财税业务的理解、服务定位及整体服务能力</div>
+              <div class="card-answer-preview">我行作为国有商业银行，在政府及财税服务领域具有丰富经验。国库集中收付业务是我行政务金融服务的核心板块，已建立覆盖全国的国库业务服务网络，具备完善的业务处理系统、专业服务团队...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 1份材料</span>
+                <span>📖 2个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="info-card domain-scene" data-domain="scene" data-group="G1" data-scenario="国库" data-text="业务处理流程 国库 收入收纳 资金清算 信息反馈 TIPS">
+            <div class="card-tags">
+              <span class="card-tag domain-scene">场景域</span>
+              <span class="card-tag customer-group">政府及财税</span>
+              <span class="card-tag scenario">代理国库集中支付</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">详细说明代理国库业务的操作流程，包括收入收纳、资金清算和信息反馈环节</div>
+              <div class="card-answer-preview">收入收纳流程：纳税人在网点或电子渠道缴税→系统自动划缴国库→生成缴款书回执。资金清算流程：每日营业终了自动与人民银行国库清算→生成对账单→次日完成信息反馈...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 2份材料</span>
+                <span>📖 1个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="info-card domain-scene" data-domain="scene" data-group="G3" data-scenario="公积金" data-text="内部控制 公积金 机构人员 内控制度">
+            <div class="card-tags">
+              <span class="card-tag domain-scene">场景域</span>
+              <span class="card-tag customer-group">住建</span>
+              <span class="card-tag scenario">住房公积金新增开户</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明住房公积金业务的机构人员配置与内控制度建设</div>
+              <div class="card-answer-preview">我行为公积金业务配置专门机构与人员，建立完善的内控制度体系：机构与人员配置方面设置专门经办部门与岗位；内控制度方面建立业务操作、监督检查、风险防控全流程管理机制...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 1份材料</span>
+                <span>📖 1个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 7 -->
+          <div class="info-card domain-mix" data-domain="mix" data-group="G1" data-scenario="国库" data-text="系统保障 系统对接 TIPS 财政一体化 双机热备 灾备">
+            <div class="card-tags">
+              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag domain-group">客群域</span>
+              <span class="card-tag customer-group">政府及财税</span>
+              <span class="card-tag scenario">代理国库集中支付</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明支持国库业务的系统功能、技术架构、运行保障及与财政/人行的系统对接能力</div>
+              <div class="card-answer-preview">我行业务系统采用双机热备架构，核心系统可用性达99.99%，通过等保三级认证。国库业务系统已实现与人行TIPS系统、财政部门一体化系统的直连对接，支持实时数据交换、自动清算和对账...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 3份材料</span>
+                <span>📖 1个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 8 -->
+          <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="项目实施 里程碑 需求确认 培训 验收 交付">
+            <div class="card-tags">
+              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag customer-group">全客群</span>
+            </div>
+            <div class="card-body">
+              <div class="card-question">说明项目实施计划、里程碑安排、培训及验收方案</div>
+              <div class="card-answer-preview">项目实施分为五个阶段：启动准备（1周）→ 需求确认与系统配置（2周）→ 联调测试（2周）→ 培训上线（1周）→ 验收交付（1周）。每个阶段设明确交付物和验收标准，项目负责人全程对接...</div>
+            </div>
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <span>📎 1份材料</span>
+                <span>📖 2个案例</span>
+              </div>
+              <div class="card-footer-right">
+                <button class="card-action-btn">查看详情</button>
+                <button class="card-action-btn primary">下载材料</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== PAGE 4: 优秀案例库 ===== -->
+      <div class="page" id="page4">
+        <div class="page3-toolbar2">
+          <div class="page3-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="搜索案例名称、客群、场景…" id="caseSearch" oninput="filterCases()">
+          </div>
+          <div class="page3-filter">
+            <select id="caseFilterGroup" onchange="filterCases()">
+              <option value="">全部客群</option>
+              <option value="G1">政府及财税</option>
+              <option value="G2">水利交通及自然资源</option>
+              <option value="G3">住建</option>
+              <option value="G4">烟草</option>
+              <option value="G5">科教文体</option>
+              <option value="G6">医疗卫生</option>
+              <option value="G7">部队及公检法</option>
+              <option value="G8">社保及公共事业</option>
+              <option value="G9">社团</option>
+            </select>
+            <select id="caseFilterResult" onchange="filterCases()">
+              <option value="">全部结果</option>
+              <option value="won">已中标</option>
+              <option value="shortlisted">入围</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="page2-results-info" id="caseResultsInfo">
+          共 <b>20</b> 份优秀案例 · 覆盖 <b>9</b> 个客群
+        </div>
+
+        <!-- G1 政府及财税 -->
+        <div class="case-group-section" data-group="G1">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🏛️</span>
+            <span class="group-name">政府及财税</span>
+            <span class="group-count">4 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G1" data-result="won" data-text="代理国库 国库集中支付 财政">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市财政局国库集中支付代理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">代理国库集中支付</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 业务处理流程 · 账户管理 · 系统保障 · 内控制度 · 保密措施</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G1" data-result="won" data-text="财政专户 财政资金 专户管理">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX省财政厅财政专户管理代理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">财政专户管理</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 账户管理 · 风险控制 · 内控制度 · 服务保障</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G1" data-result="shortlisted" data-text="非税收入 收缴 代收 财政">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市非税收入代收银行资格服务投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">代理非税</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 收缴流程 · 系统对接 · 对账机制 · 保密措施</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge shortlisted">📋 入围</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G1" data-result="won" data-text="专项债 地方债 承销 披露">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX省政府专项债券发行服务投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">专项债</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 项目初审 · 收益与融资平衡方案 · 披露文件 · 跟踪服务</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G2 水利交通及自然资源 -->
+        <div class="case-group-section" data-group="G2">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🌊</span>
+            <span class="group-name">水利交通及自然资源</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G2" data-result="won" data-text="水利 资金管理 水利工程">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市水利局水利建设资金管理代理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">水利工程资金管理</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 资金监管 · 系统保障 · 内控制度</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G2" data-result="won" data-text="交通 土地出让金 自然资源">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX省自然资源厅土地出让金管理代理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">土地出让金管理</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 资金收缴 · 对账机制 · 系统对接 · 保密措施</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G3 住建 -->
+        <div class="case-group-section" data-group="G3">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🏗️</span>
+            <span class="group-name">住建</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G3" data-result="won" data-text="住房公积金 归集 公积金 新增开户">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市住房公积金管理中心新增开户银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">住房公积金新增开户银行</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 内部控制 · 信息系统建设 · 创新特色业务</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G3" data-result="shortlisted" data-text="物业 维修资金 专户 住宅">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市住宅专项维修资金专户管理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">物业维修资金</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 金融服务方案 · 风险防控 · 荣誉奖项</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge shortlisted">📋 入围</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G4 烟草 -->
+        <div class="case-group-section" data-group="G4">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🚬</span>
+            <span class="group-name">烟草</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G4" data-result="won" data-text="烟草 结算 资金管理 卷烟">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX省烟草公司卷烟结算资金管理投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">烟草行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 服务内容 · 资金安全 · 服务履约 · 增值服务</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G4" data-result="won" data-text="烟草 电子支付 电子烟 结算">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX烟草集团电子烟交易结算服务投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">烟草行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 服务方案 · 系统对接 · 增值服务</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G5 科教文体 -->
+        <div class="case-group-section" data-group="G5">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🎓</span>
+            <span class="group-name">科教文体</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G5" data-result="won" data-text="教育 智慧校园 收费 代收 学校">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市教育局智慧校园缴费平台合作银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">教育行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 综合金融服务 · 云缴费 · 信息化建设 · 战略合作</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G5" data-result="shortlisted" data-text="科研 资金管理 科研经费 高校">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX大学科研经费管理合作银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">教育行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 资金监管 · 系统保障 · 内控制度</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge shortlisted">📋 入围</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G6 医疗卫生 -->
+        <div class="case-group-section" data-group="G6">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🏥</span>
+            <span class="group-name">医疗卫生</span>
+            <span class="group-count">3 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G6" data-result="won" data-text="医保 基金管理 医疗保险 归集">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市医保局医保基金归集银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">医疗卫生行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 金融服务方案 · 金融科技 · 服务承诺</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G6" data-result="won" data-text="医院 资金结算 医疗 智慧医院">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市第一人民医院资金结算合作银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">医疗卫生行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 结算流程 · 系统对接 · 服务团队 · 内控制度</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G6" data-result="shortlisted" data-text="药品 集中采购 医疗 资金监管">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX省药械集中采购资金结算代理银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">医疗卫生行业</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 采购流程 · 资金监管 · 系统保障 · 应急方案</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge shortlisted">📋 入围</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G7 部队及公检法 -->
+        <div class="case-group-section" data-group="G7">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">⚖️</span>
+            <span class="group-name">部队及公检法</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G7" data-result="won" data-text="监狱企业 集团 金融服务 融资">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX监狱企业集团金融服务合作银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">监狱企业集团</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 日常银行服务 · 多渠道融资 · 信息化平台 · 资金安全保障</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G7" data-result="won" data-text="罚没款 代收 法院 公安">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市公安局罚没款代收银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">罚没款代收</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 收缴流程 · 系统对接 · 对账机制 · 保密措施</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G8 社保及公共事业 -->
+        <div class="case-group-section" data-group="G8">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🏘️</span>
+            <span class="group-name">社保及公共事业</span>
+            <span class="group-count">2 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G8" data-result="won" data-text="社保 基金管理 定期存款 养老保险">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市社保局社保基金定期存款存放银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">社保基金定期存放</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 服务承诺 · 社保类业务经验 · 相关案例</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+            <div class="case-card" data-group="G8" data-result="shortlisted" data-text="养老 预收费 资金监管 养老机构">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX区养老机构预收费资金监管银行投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">养老金预收费</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 资金监管平台 · 专属金融服务 · 项目实施方案 · 服务团队</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge shortlisted">📋 入围</span>
+                  <span>📅 2023年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- G9 社团 -->
+        <div class="case-group-section" data-group="G9">
+          <div class="case-group-header" onclick="toggleCaseGroup(this)">
+            <span class="group-icon">🤝</span>
+            <span class="group-name">社团</span>
+            <span class="group-count">1 份案例</span>
+            <span class="toggle-icon">▼</span>
+          </div>
+          <div class="card-grid">
+            <div class="case-card" data-group="G9" data-result="won" data-text="会费 代收 社团 协会">
+              <div class="case-card-banner"></div>
+              <div class="case-card-body">
+                <div class="case-card-title">XX市行业协会会费代收及资金管理投标文件</div>
+                <div class="case-card-scenario"><span class="scenario-tag">会费代收</span></div>
+                <div class="case-card-chapters"><span class="chapter-label">可参考章节：</span>资格证明 · 业务概述 · 会费管理 · 资金监管 · 系统对接 · 服务保障</div>
+              </div>
+              <div class="case-card-footer">
+                <div class="case-meta">
+                  <span class="result-badge won">✅ 已中标</span>
+                  <span>📅 2024年</span>
+                </div>
+                <div class="case-actions">
+                  <button class="card-action-btn">查看详情</button>
+                  <button class="card-action-btn primary">下载标书</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">卡片详情：说明信息安全与保密措施</div>
+      <span class="modal-close" onclick="closeModal()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-label">所属域</div>
+        <div class="modal-section-content">
+          <span class="card-tag domain-public">公域</span>
+          <span class="card-tag customer-group">全客群</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">📋 招标要求</div>
+        <div class="modal-section-content">投标人应制定保密方案，包括数据保护措施、权限管理机制、日志审计安排、应急响应预案等内容。投标人须签署保密承诺函。</div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">✅ 标准答复正文</div>
+        <div class="modal-section-content" style="background:#f8f6f0;padding:14px;border-radius:6px;border-left:3px solid var(--accent);line-height:1.8;">
+          <p style="margin-bottom:10px;"><strong>一、物理安全</strong><br>机房实行7×24小时安保，门禁系统采用生物识别+刷卡双因子认证，监控视频保留90天以上。</p>
+          <p style="margin-bottom:10px;"><strong>二、网络安全</strong><br>生产网与办公网物理隔离，部署下一代防火墙、入侵检测系统（IDS）和分布式拒绝服务防护（DDoS），网络传输采用TLS 1.2+加密。</p>
+          <p style="margin-bottom:10px;"><strong>三、数据安全</strong><br>敏感数据加密存储（AES-256），数据传输全程加密。生产数据脱敏后方可用于测试。数据库每日全量备份，增量备份每小时一次，备份保留30天。</p>
+          <p style="margin-bottom:10px;"><strong>四、权限管理</strong><br>基于角色的访问控制（RBAC），最小权限原则。关键操作需双人复核，所有操作记录审计日志，日志保留1年以上。每季度开展权限审查。</p>
+          <p style="margin-bottom:10px;"><strong>五、应急响应</strong><br>建立三级应急响应机制：一般事件4小时响应、重大事件30分钟响应启动。每年开展2次应急演练，预案涵盖系统故障、数据泄露、网络攻击等场景。</p>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">🔄 可替换项</div>
+        <div class="modal-section-content">
+          <span class="replaceable">[项目名称]</span>
+          <span class="replaceable">[采购人名称]</span>
+          <span class="replaceable">[保密期限]</span>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">📎 关联材料</div>
+        <div class="modal-section-content">
+          • 信息安全保密说明（A-008）<br>
+          • 等保三级证书（A-009）<br>
+          • 保密承诺函模板（A-016）
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">📖 参考案例</div>
+        <div class="modal-section-content">
+          • C-001（政府及财税优秀标书）→ 第10章 保密措施<br>
+          • C-003（政府及财税优秀标书）→ 第8章 保密措施
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">⚠️ 使用提示</div>
+        <div class="modal-section-content" style="background:#fff3e0;padding:10px;border-radius:4px;border:1px solid #ffe0b2;color:#e65100;font-size:12px;">
+          不得包含内部安全架构参数和敏感配置信息。如涉及客户特定保密要求，需逐条响应。保密承诺函需按采购人要求盖章，如需总行盖章须提前申请。
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="card-action-btn" onclick="closeModal()">关闭</button>
+      <button class="card-action-btn">复制答复正文</button>
+      <button class="card-action-btn primary">下载全部材料</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   DATA: 招投标信息推送
+================================================================ */
+const infoData = [
+  { title: 'XX市财政局2026-2027年度国库集中支付代理银行资格项目', keywords: '国库集中支付、财政、代理资格', group: '政府及财税', branch: '杭州分行', publishDate: '2026-08-12', deadline: '2026-08-26', participate: '已参与', result: '待开标' },
+  { title: 'XX省社会保险基金定期存款存放银行资格遴选项目', keywords: '社保基金、定期存款、资格遴选', group: '社保及公共事业', branch: '北京分行', publishDate: '2026-08-10', deadline: '2026-08-22', participate: '已参与', result: '待开标' },
+  { title: 'XX市住房公积金管理中心新增开户银行入围项目', keywords: '公积金、新增开户、入围', group: '住建', branch: '济南分行', publishDate: '2026-08-06', deadline: '2026-08-19', participate: '已参与', result: '中标' },
+  { title: 'XX监狱企业集团金融服务合作银行遴选项目', keywords: '监狱企业、金融服务、集团客户', group: '部队及公检法', branch: '南京分行', publishDate: '2026-08-04', deadline: '2026-08-18', participate: '待定', result: '—' },
+  { title: 'XX市教育局智慧校园统一缴费平台合作银行项目', keywords: '智慧校园、云缴费、教育收费', group: '科教文体', branch: '成都分行', publishDate: '2026-08-01', deadline: '2026-08-15', participate: '已参与', result: '未中标' },
+  { title: 'XX省烟草公司卷烟结算资金管理合作银行项目', keywords: '烟草、结算、资金管理', group: '烟草', branch: '昆明分行', publishDate: '2026-07-29', deadline: '2026-08-12', participate: '已参与', result: '中标' },
+  { title: 'XX市住宅专项维修资金专户管理银行招标项目', keywords: '维修资金、专户、物业', group: '住建', branch: '上海分行', publishDate: '2026-07-26', deadline: '2026-08-09', participate: '未参与', result: '—' },
+  { title: 'XX市医疗保障局医保基金归集银行遴选项目', keywords: '医保基金、归集、医疗保障', group: '医疗卫生', branch: '广州分行', publishDate: '2026-07-23', deadline: '2026-08-06', participate: '已参与', result: '未中标' },
+  { title: 'XX市财政局非税收入代收银行资格项目', keywords: '非税收入、代收、财政', group: '政府及财税', branch: '郑州分行', publishDate: '2026-07-20', deadline: '2026-08-03', participate: '已参与', result: '中标' },
+  { title: 'XX区养老机构预收费资金监管银行遴选项目', keywords: '养老、预收费、资金监管', group: '社保及公共事业', branch: '北京分行', publishDate: '2026-07-16', deadline: '2026-07-31', participate: '已参与', result: '中标' },
+  { title: 'XX市城建投资集团专项资金管理服务项目', keywords: '城建、专项资金、投资集团', group: '住建', branch: '深圳分行', publishDate: '2026-07-14', deadline: '2026-07-29', participate: '已参与', result: '中标' },
+  { title: 'XX市文化旅游集团票务资金结算银行项目', keywords: '文旅、票务、资金结算', group: '科教文体', branch: '南京分行', publishDate: '2026-07-11', deadline: '2026-07-25', participate: '未参与', result: '—' }
+];
+
+/* ================================================================
+   DATA: 场景模板库（来自业务处室整理的标准化模块 Excel）
+================================================================ */
+const templateData = {
+  G1: {
+    name: '政府及财税', icon: '🏛️',
+    scenarios: [
+      {
+        name: '代理国库集中支付', title: '代理国库集中支付投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['国库管理相关业务服务优势'] },
+          { name: '代理国库业务处理流程', tag: '场景域', content: ['业务处理的基本流程'] },
+          { name: '账户开设与管理', tag: '场景域', content: ['设置会计科目和专户核算', '账户开立、变更和撤销的处理手续', '预留印鉴的管理'] },
+          { name: '资金支付的措施', tag: '场景域', content: ['系统保障措施', '制度保障措施', '人员机构保障措施', '公务卡业务服务保障措施'] },
+          { name: '信息反馈的措施和手段', tag: '公域+客群域', content: ['财政国库集中支付业务系统凭证信息反馈', '数据报表反馈', '动态实时监控反馈', '信息查询', '其他反馈与对账'] },
+          { name: '代理国库支付业务信息系统建设措施', tag: '公域+场景域', content: ['我行系统建设介绍', '代理中央财政国库集中支付（预算一体化）业务体系', '行内核心业务系统支撑', '与行外系统接口'] },
+          { name: '应急预案和紧急支付业务处理程序', tag: '公域+场景域', content: ['代理国库集中支付业务专项应急预案', '运营中断事件应急处置工作流程', '组织架构', '应急响应', '信息系统紧急事件处理方案', '系统灾备预案'] },
+          { name: '风险控制措施', tag: '公域', content: ['法律法规和内控机制', '监督检查机制', '核心业务及交易权限控制', '科技风险管理控制', '营业场所安全管理', '系统灾备建设'] },
+          { name: '组织管理及协调机制', tag: '公域', content: ['专门业务管理机构及操作部门', '专门业务经办柜台和岗位', '专项业务培训', '业务监督管理体系', '问题投诉受理渠道'] },
+          { name: '代理业务服务承诺', tag: '公域+客群域', content: ['代理中央财政集中支付业务服务承诺', '特色业务服务承诺'] },
+          { name: '保密措施', tag: '公域', content: ['客户信息保密措施', '客户资料档案管理', '系统安全技术保障'] },
+          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+        ]
+      },
+      {
+        name: '代理非税', title: '代理财政非税收入收缴业务投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['代理非税相关业务服务优势'] },
+          { name: '服务方案', tag: '客群域+场景域', content: ['业务经验', '产品体系', '保障措施', '服务承诺'] },
+          { name: '运营组织措施', tag: '公域+场景域', content: ['业务流程设计', '机构设置', '账户管理', '人员配置', '资金投入'] },
+          { name: '渠道措施建设', tag: '客群域', content: ['线下营业网点建设情况', '线上缴费平台建设情况'] },
+          { name: '风险防控措施', tag: '公域', content: ['系统运行', '保密管理', '应急机制建设', '信息科技风险管理'] },
+          { name: '管理考核措施', tag: '公域', content: ['服务承诺', '制度保障措施'] },
+          { name: '荣誉与奖项', tag: '公域', content: [] },
+          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+        ]
+      },
+      {
+        name: '专项债', title: '专项债投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['专项债业务服务优势'] },
+          { name: '项目初审与筛选', tag: '场景域', content: ['发行前项目初审与筛选'] },
+          { name: '收益与融资平衡方案', tag: '场景域', content: ['协助编写审核拟发行项目收益和融资平衡方案'] },
+          { name: '披露性文件编写', tag: '场景域', content: ['统筹协调中介机构完成其他披露性文件编写'] },
+          { name: '材料审核', tag: '场景域', content: ['对项目单位申请材料进行审核并提出专业性修改意见'] },
+          { name: '定稿文件', tag: '场景域', content: ['按照时间进度要求打包、整理挂网披露定稿文件'] },
+          { name: '工作进度安排', tag: '公域', content: [] },
+          { name: '跟踪服务', tag: '公域', content: [] },
+          { name: '系统保障措施', tag: '公域', content: [] },
+          { name: '制度建设及内部管理', tag: '公域', content: [] },
+          { name: '人员机构设置', tag: '公域', content: [] },
+          { name: '合规经营', tag: '公域', content: [] },
+          { name: '服务承诺', tag: '公域', content: [] },
+          { name: '保密措施', tag: '公域', content: [] },
+          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+        ]
+      },
+      {
+        name: '国库现金定期存款', title: '国库现金管理定期存款商业银行投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['国库现金相关业务服务优势'] },
+          { name: '服务财政情况', tag: '客群域', content: ['代理地方财政集中支付情况', '代理地方财政非税收入缴纳情况', '地方债承销情况'] },
+          { name: '运营组织措施', tag: '公域+场景域', content: [] },
+          { name: '渠道措施建设', tag: '客群域', content: [] },
+          { name: '风险防控措施', tag: '公域', content: [] },
+          { name: '荣誉与奖项', tag: '公域', content: [] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G2: { name: '水利交通及自然资源', icon: '🌊', noData: true },
+  G3: {
+    name: '住建', icon: '🏗️',
+    scenarios: [
+      {
+        name: '物业维修资金', title: '物业维修资金投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['物业维修资金相关业务服务优势'] },
+          { name: '物业维修资金金融服务方案', tag: '场景域', content: ['服务目标、范围和任务', '服务方案', '维修资金配套服务', '服务团队组织安排', '工作流程、进度计划及保证措施', '质量保证措施（保密、印鉴管理等）', '品牌现金管理服务'] },
+          { name: '风险防控措施', tag: '公域', content: [] },
+          { name: '荣誉与奖项', tag: '公域', content: [] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      },
+      {
+        name: '住房公积金新增开户银行', title: '住房公积金管理中心新增开户银行投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['住房公积金管理中心新增开户银行相关业务服务优势'] },
+          { name: '内部控制', tag: '公域', content: ['机构与人员配置', '内控制度'] },
+          { name: '信息系统建设', tag: '公域', content: ['系统建设', '科技能力情况', '安全运营', '科技创新', '服务承诺'] },
+          { name: '创新特色业务', tag: '场景域', content: ['专属账户管理服务', '掌上公积金渠道建设'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G4: {
+    name: '烟草', icon: '🚬',
+    scenarios: [
+      {
+        name: '烟草行业', title: '烟草行业投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['烟草行业相关业务服务优势'] },
+          { name: '项目解决与实施方案', tag: '公域', content: [] },
+          { name: '服务和人员配置', tag: '公域', content: ['总行机构部', '分行部门', '支行'] },
+          { name: '服务内容', tag: '客群域+场景域', content: ['基础服务', '日常服务', '系统建设服务', '利率报价服务', '普惠金融服务'] },
+          { name: '资金安全性保障', tag: '公域+客群域', content: ['系统对接及账户管理服务承诺', '数据信息安全保障'] },
+          { name: '服务履约情况', tag: '公域', content: ['服务小组', '保密协议', '内控管理', '紧急预案'] },
+          { name: '招标人需求响应度', tag: '公域', content: [] },
+          { name: '其他增值服务说明', tag: '客群域', content: ['电子烟交易管理结算服务', '公司员工专属服务', '党建信息化服务', '企业年金服务', '云缴费', '阳光e结算', '投行业务'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G5: {
+    name: '科教文体', icon: '🎓',
+    scenarios: [
+      {
+        name: '教育行业', title: '教育行业投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['教育行业相关业务服务优势'] },
+          { name: '合作案例', tag: '客群域', content: [] },
+          { name: '专属综合金融服务方案', tag: '客群域', content: ['对公金融服务', '零售金融服务'] },
+          { name: '云缴费服务', tag: '客群域', content: ['业务介绍', '服务模式', '行业云'] },
+          { name: '信息化建设服务', tag: '客群域', content: ['智慧校园服务', '高校场景化统一收入结算管理服务平台', '智慧食堂'] },
+          { name: '战略合作支持', tag: '客群域', content: ['校友会服务', '银校服务', '文旅及会议会展服务'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G6: {
+    name: '医疗卫生', icon: '🏥',
+    scenarios: [
+      {
+        name: '医疗卫生行业', title: '医疗卫生行业投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['医疗卫生行业相关业务服务优势'] },
+          { name: '医疗卫生行业金融服务方案', tag: '客群域', content: ['对公金融服务', '零售金融服务'] },
+          { name: '金融科技服务', tag: '公域', content: ['光大云缴费', '金融科技实力保障'] },
+          { name: '服务承诺', tag: '公域', content: ['服务团队', '服务承诺书'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G7: {
+    name: '部队及公检法', icon: '⚖️',
+    scenarios: [
+      {
+        name: '监狱企业集团', title: '监狱企业集团投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['监狱企业集团投标相关业务服务优势'] },
+          { name: '日常银行服务', tag: '公域+客群域', content: ['资金汇划清算', '代理国库集中支付业务经验丰富', '日常业务办理'] },
+          { name: '多渠道融资服务', tag: '公域+客群域', content: ['非标专项债服务', '传统授信支持业务', '理财非标业务服务', '投行业务融资服务'] },
+          { name: '多元化投资服务', tag: '公域+客群域', content: [] },
+          { name: '信息化平台服务', tag: '客群域', content: ['阳光金管家'] },
+          { name: '其他增值服务', tag: '客群域', content: ['光大购精彩', '代购宝平台服务'] },
+          { name: '资金安全保障方案', tag: '公域', content: ['组织领导机制', '数据信息安全', '紧急需求响应机制'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G8: {
+    name: '社保及公共事业', icon: '🏘️',
+    scenarios: [
+      {
+        name: '社保基金定期存放', title: '社会保险基金定期存款存放银行资格投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['社保基金定期存放相关业务服务优势'] },
+          { name: '服务承诺', tag: '公域+场景域', content: ['服务协议执行承诺', '利率执行承诺', '质押债券的承诺'] },
+          { name: '社保类业务经验', tag: '客群域', content: [] },
+          { name: '相关案例', tag: '客群域', content: [] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      },
+      {
+        name: '养老金预收费', title: '养老机构预收费银行存款项目投标模板',
+        modules: [
+          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群域', content: ['养老金预收费管理相关业务服务优势'] },
+          { name: '资金监管平台服务方案', tag: '场景域', content: ['行业政策及发展规划', '服务方案'] },
+          { name: '专属金融服务', tag: '客群域+场景域', content: ['智慧养老建设服务方案', '养老机构融资服务方案'] },
+          { name: '项目实施方案', tag: '公域', content: ['项目实施措施', '突发事件处理机制及预案', '信息保密措施'] },
+          { name: '服务团队', tag: '公域', content: ['项目负责单位及团队承诺书', '团队组成情况', '团队响应方案'] },
+          { name: '其他', tag: '公域', content: [] }
+        ]
+      }
+    ]
+  },
+  G9: { name: '社团', icon: '🤝', noData: true }
+};
+
+/* ================================================================
+   Page switching
+================================================================ */
+const pageTabIndex = { page1: 0, page2: 1, page3: 2, page4: 3 };
+
+function switchPage(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  const tabs = document.querySelectorAll('.page-tab');
+  if (el && el.classList.contains('page-tab')) {
+    el.classList.add('active');
+  } else if (tabs[pageTabIndex[pageId]]) {
+    tabs[pageTabIndex[pageId]].classList.add('active');
+  }
+  syncSidebar(pageId);
+}
+
+function sideNav(pageId, el) {
+  switchPage(pageId, null);
+  document.querySelectorAll('.sidebar-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function syncSidebar(pageId) {
+  const items = document.querySelectorAll('.sidebar-nav-item');
+  items.forEach(i => i.classList.remove('active'));
+  const idx = pageTabIndex[pageId];
+  if (items[idx]) items[idx].classList.add('active');
+}
+
+/* ================================================================
+   Page 1: 招投标信息推送
+================================================================ */
+let dateSortDir = 'desc';
+
+function toggleDateSort() {
+  dateSortDir = dateSortDir === 'desc' ? 'asc' : 'desc';
+  const th = document.getElementById('sortDate');
+  th.textContent = '发布日期 ' + (dateSortDir === 'desc' ? '↓' : '↑');
+  filterInfo();
+}
+
+function participateBadge(v) {
+  if (v === '已参与') return '<span class="badge participated">已参与</span>';
+  if (v === '未参与') return '<span class="badge not-participated">未参与</span>';
+  return '<span class="badge pending">待定</span>';
+}
+
+function resultBadge(v) {
+  if (v === '中标') return '<span class="badge won">中标</span>';
+  if (v === '未中标') return '<span class="badge lost">未中标</span>';
+  if (v === '待开标') return '<span class="badge waiting">待开标</span>';
+  return '<span class="badge none">—</span>';
+}
+
+function filterInfo() {
+  const search = document.getElementById('infoSearch').value.toLowerCase();
+  const group = document.getElementById('infoFilterGroup').value;
+  const branch = document.getElementById('infoFilterBranch').value;
+  const part = document.getElementById('infoFilterParticipate').value;
+  const result = document.getElementById('infoFilterResult').value;
+
+  let rows = infoData.filter(r => {
+    if (search && !r.title.toLowerCase().includes(search) && !r.keywords.toLowerCase().includes(search)) return false;
+    if (group && r.group !== group) return false;
+    if (branch && r.branch !== branch) return false;
+    if (part && r.participate !== part) return false;
+    if (result && r.result !== result) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    const cmp = a.publishDate.localeCompare(b.publishDate);
+    return dateSortDir === 'desc' ? -cmp : cmp;
+  });
+
+  const tbody = document.getElementById('infoTableBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:#8a9aaa;">未找到符合条件的招标信息</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td class="title-cell">${r.title}</td>
+        <td class="kw-cell">${r.keywords}</td>
+        <td><span class="group-mini-tag">${r.group}</span></td>
+        <td style="white-space:nowrap;">${r.branch}</td>
+        <td class="date-cell">${r.publishDate}</td>
+        <td class="date-cell">${r.deadline}</td>
+        <td>${participateBadge(r.participate)}</td>
+        <td>${resultBadge(r.result)}</td>
+        <td><button class="card-action-btn">查看</button></td>
+      </tr>
+    `).join('');
+  }
+
+  // stats
+  const total = rows.length;
+  const participated = rows.filter(r => r.participate === '已参与').length;
+  const pending = rows.filter(r => r.participate === '待定').length;
+  const notPart = rows.filter(r => r.participate === '未参与').length;
+  const won = rows.filter(r => r.result === '中标').length;
+  const wonRate = participated > 0 ? Math.round(won / participated * 100) + '%' : '—';
+
+  document.getElementById('infoStats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">推送信息（条）</div></div>
+    <div class="stat-card blue"><div class="stat-value">${participated}</div><div class="stat-label">已参与投标</div></div>
+    <div class="stat-card"><div class="stat-value">${pending}</div><div class="stat-label">待定</div></div>
+    <div class="stat-card"><div class="stat-value">${notPart}</div><div class="stat-label">未参与</div></div>
+    <div class="stat-card green"><div class="stat-value">${won}</div><div class="stat-label">中标（个）</div></div>
+    <div class="stat-card accent"><div class="stat-value">${wonRate}</div><div class="stat-label">已参与中标率</div></div>
+  `;
+}
+
+/* ================================================================
+   Page 2: 场景模板库
+================================================================ */
+let currentGroup = 'G1';
+let currentScenario = 0;
+
+function tagToClass(tag) {
+  const map = {
+    '公域': 'domain-public',
+    '客群域': 'domain-group',
+    '场景域': 'domain-scene',
+    '公域+客群域': 'domain-mix-pg',
+    '公域+场景域': 'domain-mix-ps',
+    '客群域+场景域': 'domain-mix-gs'
+  };
+  return map[tag] || 'domain-mix';
+}
+
+function renderGroupSelector() {
+  const container = document.getElementById('groupList');
+  container.innerHTML = Object.entries(templateData).map(([code, g]) => {
+    const active = code === currentGroup ? 'active' : '';
+    const count = g.noData
+      ? '<span class="item-count pending-tag">待建设</span>'
+      : `<span class="item-count">${g.scenarios.length}</span>`;
+    return `<div class="selector-item ${active}" onclick="onSelectGroup('${code}')">${g.name} ${count}</div>`;
+  }).join('');
+}
+
+function renderScenarioSelector() {
+  const container = document.getElementById('scenarioList');
+  const g = templateData[currentGroup];
+  if (g.noData) {
+    container.innerHTML = '<div class="selector-empty">暂无模板<br>待业务处室整理后录入</div>';
+    return;
+  }
+  container.innerHTML = g.scenarios.map((s, i) =>
+    `<div class="selector-item ${i === currentScenario ? 'active' : ''}" onclick="onSelectScenario(${i})">${s.name} <span class="item-count">${s.modules.length}模块</span></div>`
+  ).join('');
+}
+
+function renderTemplate() {
+  const g = templateData[currentGroup];
+  const header = document.getElementById('templateHeader');
+  const wrap = document.getElementById('templateModuleWrap');
+
+  if (g.noData) {
+    header.innerHTML = `
+      <div class="document-title">${g.icon} ${g.name}</div>
+      <div class="document-meta"><span class="meta-tag">该客群标准化模板待建设</span></div>`;
+    wrap.outerHTML = '<div class="empty-state" id="templateModuleWrap">📭 该客群暂无投标模板<br><span>待业务处室整理标准化模块后录入</span></div>';
+    return;
+  }
+
+  // restore module list container if replaced by empty-state
+  if (!document.getElementById('templateModuleWrap') || document.getElementById('templateModuleWrap').classList.contains('empty-state')) {
+    const placeholder = document.getElementById('templateModuleWrap');
+    placeholder.outerHTML = '<div class="module-list" id="templateModuleWrap"></div>';
+  }
+
+  const s = g.scenarios[currentScenario];
+  const tagStats = {};
+  s.modules.forEach(m => { if (m.tag) tagStats[m.tag] = (tagStats[m.tag] || 0) + 1; });
+  const legendExtra = Object.keys(tagStats).filter(t => t.includes('+'))
+    .map(t => `<span class="meta-tag">${t} × ${tagStats[t]}</span>`).join('');
+  header.innerHTML = `
+    <div class="document-title">${s.title}</div>
+    <div class="document-meta">
+      <span class="meta-tag">客群：${g.name}</span>
+      <span class="meta-tag">服务场景：${s.name}</span>
+      <span class="meta-tag">共 ${s.modules.length} 个模块</span>
+      <span class="meta-tag">来源：业务处室标准化模块</span>
+      ${legendExtra}
+    </div>
+    <div class="domain-legend">
+      <div class="domain-legend-item"><span class="domain-dot public"></span> 公域（全标书通用）</div>
+      <div class="domain-legend-item"><span class="domain-dot group"></span> 客群域（该客群通用）</div>
+      <div class="domain-legend-item"><span class="domain-dot scene"></span> 场景域（本场景专用）</div>
+      <div class="domain-legend-item"><span class="domain-dot mix"></span> 组合标签（虚线边框，跨域复用）</div>
+    </div>`;
+
+  const listEl = document.getElementById('templateModuleWrap');
+  listEl.className = 'module-list';
+  listEl.innerHTML = `
+    <div class="module-list-header">
+      <span>📑 标书模块清单（点击展开查看内容要点）</span>
+      <span class="expand-all" onclick="toggleAllModules(event)">全部展开/收起</span>
+    </div>
+    ${s.modules.map((m, i) => {
+      const hasContent = m.content && m.content.length > 0;
+      const tagClass = tagToClass(m.tag);
+      return `
+      <div class="module-item" onclick="toggleModule(this, event)">
+        <div class="module-header">
+          <div class="module-number">${i + 1}</div>
+          <div class="module-name">${m.name}</div>
+          ${m.tag ? `<span class="module-domain-tag ${tagClass}" title="内容归属：${m.tag}">${m.tag}</span>` : ''}
+          ${hasContent ? '' : '<span class="module-domain-tag tag-pending">待补充</span>'}
+          <span class="module-expand-icon">▶</span>
+        </div>
+        <div class="module-body">
+          <div class="module-section">
+            <div class="module-section-label">🏷️ 内容归属 · ${m.tag || '未标注'}</div>
+            <div class="module-section-content">
+              ${hasContent
+                ? '<div class="answer-text">' + m.content.map(c => '• ' + c).join('<br>') + '</div>'
+                : '<span class="empty-content">待补充内容</span>'}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+function onSelectGroup(code) {
+  currentGroup = code;
+  currentScenario = 0;
+  renderGroupSelector();
+  renderScenarioSelector();
+  renderTemplate();
+}
+
+function onSelectScenario(idx) {
+  currentScenario = idx;
+  renderScenarioSelector();
+  renderTemplate();
+}
+
+function toggleModule(el, ev) {
+  if (ev && (ev.target.classList.contains('attachment-chip') || (ev.target.closest && ev.target.closest('.attachment-chip')))) return;
+  el.classList.toggle('expanded');
+}
+
+function toggleAllModules(ev) {
+  if (ev) ev.stopPropagation();
+  const items = document.querySelectorAll('#templateModuleWrap .module-item');
+  const allExpanded = [...items].every(i => i.classList.contains('expanded'));
+  items.forEach(i => {
+    if (allExpanded) i.classList.remove('expanded');
+    else i.classList.add('expanded');
+  });
+}
+
+/* ================================================================
+   Page 3: 标书资料库
+================================================================ */
+let currentDomainFilter = 'all';
+
+function toggleDomainFilter(el, domain) {
+  document.querySelectorAll('.domain-filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentDomainFilter = domain;
+  filterCards();
+}
+
+function filterCards() {
+  const searchText = document.getElementById('cardSearch').value.toLowerCase();
+  const groupFilter = document.getElementById('filterGroup').value;
+  const scenarioFilter = document.getElementById('filterScenario').value.toLowerCase();
+  const cards = document.querySelectorAll('#cardGrid .info-card');
+  let visible = 0;
+  let visibleGroups = new Set();
+  let visibleScenarios = new Set();
+
+  cards.forEach(card => {
+    const text = (card.dataset.text || '').toLowerCase();
+    const question = card.querySelector('.card-question').textContent.toLowerCase();
+    const preview = card.querySelector('.card-answer-preview').textContent.toLowerCase();
+    const group = card.dataset.group || '';
+    const scenario = (card.dataset.scenario || '').toLowerCase();
+    const domain = card.dataset.domain || '';
+
+    let visible_flag = true;
+
+    if (searchText && !text.includes(searchText) && !question.includes(searchText) && !preview.includes(searchText)) visible_flag = false;
+    if (groupFilter && group !== groupFilter) visible_flag = false;
+    if (scenarioFilter && !scenario.includes(scenarioFilter)) visible_flag = false;
+    if (currentDomainFilter !== 'all') {
+      if (currentDomainFilter === 'mix') {
+        if (domain !== 'mix') visible_flag = false;
+      } else if (domain !== currentDomainFilter && domain !== 'mix') visible_flag = false;
+    }
+
+    card.style.display = visible_flag ? '' : 'none';
+    if (visible_flag) {
+      visible++;
+      if (group) visibleGroups.add(group);
+      if (scenario) visibleScenarios.add(scenario);
+    }
+  });
+
+  document.getElementById('resultsInfo').innerHTML =
+    `共 <b>${visible}</b> 张卡片` +
+    (visibleGroups.size > 0 ? ` · 涵盖 <b>${visibleGroups.size}</b> 个客群` : '') +
+    (visibleScenarios.size > 0 ? ` · <b>${visibleScenarios.size}</b> 个服务场景` : '');
+}
+
+/* ================================================================
+   Page 4: 优秀案例库
+================================================================ */
+function toggleCaseGroup(el) {
+  el.parentElement.classList.toggle('collapsed');
+}
+
+function filterCases() {
+  const searchText = document.getElementById('caseSearch').value.toLowerCase();
+  const groupFilter = document.getElementById('caseFilterGroup').value;
+  const resultFilter = document.getElementById('caseFilterResult').value;
+  const sections = document.querySelectorAll('#page4 .case-group-section');
+  let totalVisible = 0;
+  let visibleGroups = 0;
+
+  sections.forEach(section => {
+    const groupCode = section.dataset.group;
+    const cards = section.querySelectorAll('.case-card');
+    let visibleInGroup = 0;
+
+    cards.forEach(card => {
+      const text = (card.dataset.text || '').toLowerCase();
+      const title = card.querySelector('.case-card-title').textContent.toLowerCase();
+      const chapters = card.querySelector('.case-card-chapters').textContent.toLowerCase();
+      const result = card.dataset.result || '';
+
+      let visible = true;
+      if (searchText && !text.includes(searchText) && !title.includes(searchText) && !chapters.includes(searchText)) visible = false;
+      if (groupFilter && groupCode !== groupFilter) visible = false;
+      if (resultFilter && result !== resultFilter) visible = false;
+
+      card.style.display = visible ? '' : 'none';
+      if (visible) visibleInGroup++;
+    });
+
+    if (groupFilter && groupCode !== groupFilter) {
+      section.style.display = 'none';
+    } else {
+      section.style.display = '';
+      if (visibleInGroup > 0) visibleGroups++;
+    }
+
+    totalVisible += visibleInGroup;
+
+    const headerCount = section.querySelector('.group-count');
+    if (headerCount) {
+      headerCount.textContent = visibleInGroup + ' 份案例';
+    }
+  });
+
+  document.getElementById('caseResultsInfo').innerHTML =
+    `共 <b>${totalVisible}</b> 份优秀案例` +
+    (visibleGroups > 0 ? ` · 覆盖 <b>${visibleGroups}</b> 个客群` : '');
+}
+
+/* ================================================================
+   Modal
+================================================================ */
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(e) {
+  if (!e || e.target.id === 'modalOverlay' || (e.target.classList && e.target.classList.contains('modal-close'))) {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ================================================================
+   Init
+================================================================ */
+filterInfo();
+renderGroupSelector();
+renderScenarioSelector();
+renderTemplate();
+</script>
+
+</body>
+</html>
