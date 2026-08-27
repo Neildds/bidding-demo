@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>招投标平台 — COP平台原型</title>
+<title>招投标全流程服务平台——IZTB</title>
 <style>
   :root {
     --bg: #f4f1ea;
@@ -182,7 +182,7 @@
   .page { display: none; }
   .page.active { display: block; }
 
-  /* ===== Page 1: 招投标信息推送 ===== */
+  /* ===== Page 1: 招投标信息检索 ===== */
   .info-stats {
     display: flex;
     gap: 12px;
@@ -924,12 +924,12 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="sidebar-header">
-      <div class="logo">招投标平台</div>
-      <div class="subtitle">COP · 投标前辅助平台</div>
+      <div class="logo">招投标全流程服务平台<br><span style="font-size:13px;color:#c5a572;">IZTB</span></div>
+      <div class="subtitle">招投标全流程服务平台——IZTB</div>
     </div>
     <div class="sidebar-nav">
       <div class="sidebar-nav-item active" onclick="sideNav('page1', this)">
-        <span class="icon">📋</span> 招投标信息推送
+        <span class="icon">📋</span> 招投标信息检索
       </div>
       <div class="sidebar-nav-item" onclick="sideNav('page2', this)">
         <span class="icon">🗂️</span> 场景模板库
@@ -961,7 +961,7 @@
   <!-- Main -->
   <div class="main">
     <div class="topbar">
-      <div class="topbar-title">招投标平台</div>
+      <div class="topbar-title">招投标全流程服务平台——IZTB</div>
       <div class="topbar-search">
         <span class="search-icon">🔍</span>
         <input type="text" placeholder="搜索资料、问题、答复…" id="globalSearch">
@@ -972,7 +972,7 @@
       <!-- Page Switcher -->
       <div class="page-switcher">
         <div class="page-tab active" onclick="switchPage('page1', this)">
-          <span class="tab-icon">📋</span>招投标信息推送
+          <span class="tab-icon">📋</span>招投标信息检索
         </div>
         <div class="page-tab" onclick="switchPage('page2', this)">
           <span class="tab-icon">🗂️</span>场景模板库
@@ -985,7 +985,7 @@
         </div>
       </div>
 
-      <!-- ===== PAGE 1: 招投标信息推送 ===== -->
+      <!-- ===== PAGE 1: 招投标信息检索 ===== -->
       <div class="page active" id="page1">
         <div class="info-stats" id="infoStats"></div>
 
@@ -1006,18 +1006,14 @@
             <option value="社保及公共事业">社保及公共事业</option>
             <option value="社团">社团</option>
           </select>
-          <select id="infoFilterBranch" onchange="filterInfo()">
-            <option value="">全部分行</option>
-            <option value="北京分行">北京分行</option>
-            <option value="上海分行">上海分行</option>
-            <option value="广州分行">广州分行</option>
-            <option value="深圳分行">深圳分行</option>
-            <option value="杭州分行">杭州分行</option>
-            <option value="南京分行">南京分行</option>
-            <option value="济南分行">济南分行</option>
-            <option value="郑州分行">郑州分行</option>
-            <option value="成都分行">成都分行</option>
-            <option value="昆明分行">昆明分行</option>
+          <select id="infoFilterProvince" onchange="onProvinceChange()">
+            <option value="">全部省份</option>
+          </select>
+          <select id="infoFilterCity" onchange="onCityChange()">
+            <option value="">全部城市</option>
+          </select>
+          <select id="infoFilterDistrict" onchange="filterInfo()">
+            <option value="">全部区县</option>
           </select>
           <select id="infoFilterParticipate" onchange="filterInfo()">
             <option value="">参与情况</option>
@@ -1031,7 +1027,7 @@
             <option value="未中标">未中标</option>
             <option value="待开标">待开标</option>
           </select>
-          <button class="export-btn">导出Excel</button>
+          <button class="export-btn" onclick="openMailModal()">📧 发送邮件</button>
         </div>
 
         <div class="info-table-wrap">
@@ -1041,7 +1037,7 @@
                 <th>标题</th>
                 <th>关键词</th>
                 <th>所属客群</th>
-                <th>一级分行</th>
+                <th>行政区（省/市/区县）</th>
                 <th class="sortable" id="sortDate" onclick="toggleDateSort()">发布日期 ⇅</th>
                 <th>报名截止</th>
                 <th>是否参与投标</th>
@@ -1108,13 +1104,13 @@
               <span class="dot" style="background:#999;"></span> 全部
             </div>
             <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'public')">
-              <span class="dot" style="background:#4caf50;"></span> 公域
+              <span class="dot" style="background:#4caf50;"></span> 通用
             </div>
             <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'group')">
-              <span class="dot" style="background:#ff9800;"></span> 客群域
+              <span class="dot" style="background:#ff9800;"></span> 客群
             </div>
             <div class="domain-filter-btn" onclick="toggleDomainFilter(this,'scene')">
-              <span class="dot" style="background:#2196f3;"></span> 场景域
+              <span class="dot" style="background:#2196f3;"></span> 场景
             </div>
           </div>
         </div>
@@ -1128,7 +1124,7 @@
           <!-- Card 1 -->
           <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="保密措施 信息安全 数据保护 权限管理 应急响应">
             <div class="card-tags">
-              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag domain-public">通用</span>
               <span class="card-tag customer-group">全客群</span>
             </div>
             <div class="card-body">
@@ -1150,7 +1146,7 @@
           <!-- Card 2 -->
           <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="内控制度 风险管理 合规 审计 内控">
             <div class="card-tags">
-              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag domain-public">通用</span>
               <span class="card-tag customer-group">全客群</span>
             </div>
             <div class="card-body">
@@ -1172,7 +1168,7 @@
           <!-- Card 3 -->
           <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="资质 营业执照 金融许可证 荣誉 授权">
             <div class="card-tags">
-              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag domain-public">通用</span>
               <span class="card-tag customer-group">全客群</span>
             </div>
             <div class="card-body">
@@ -1194,7 +1190,7 @@
           <!-- Card 4 -->
           <div class="info-card domain-group" data-domain="group" data-group="G1" data-scenario="国库" data-text="业务概述 政府及财税 财政 国库 政务金融">
             <div class="card-tags">
-              <span class="card-tag domain-group">客群域</span>
+              <span class="card-tag domain-group">客群</span>
               <span class="card-tag customer-group">政府及财税</span>
             </div>
             <div class="card-body">
@@ -1216,7 +1212,7 @@
           <!-- Card 5 -->
           <div class="info-card domain-scene" data-domain="scene" data-group="G1" data-scenario="国库" data-text="业务处理流程 国库 收入收纳 资金清算 信息反馈 TIPS">
             <div class="card-tags">
-              <span class="card-tag domain-scene">场景域</span>
+              <span class="card-tag domain-scene">场景</span>
               <span class="card-tag customer-group">政府及财税</span>
               <span class="card-tag scenario">代理国库集中支付</span>
             </div>
@@ -1239,7 +1235,7 @@
           <!-- Card 6 -->
           <div class="info-card domain-scene" data-domain="scene" data-group="G3" data-scenario="公积金" data-text="内部控制 公积金 机构人员 内控制度">
             <div class="card-tags">
-              <span class="card-tag domain-scene">场景域</span>
+              <span class="card-tag domain-scene">场景</span>
               <span class="card-tag customer-group">住建</span>
               <span class="card-tag scenario">住房公积金新增开户</span>
             </div>
@@ -1262,8 +1258,8 @@
           <!-- Card 7 -->
           <div class="info-card domain-mix" data-domain="mix" data-group="G1" data-scenario="国库" data-text="系统保障 系统对接 TIPS 财政一体化 双机热备 灾备">
             <div class="card-tags">
-              <span class="card-tag domain-public">公域</span>
-              <span class="card-tag domain-group">客群域</span>
+              <span class="card-tag domain-public">通用</span>
+              <span class="card-tag domain-group">客群</span>
               <span class="card-tag customer-group">政府及财税</span>
               <span class="card-tag scenario">代理国库集中支付</span>
             </div>
@@ -1286,7 +1282,7 @@
           <!-- Card 8 -->
           <div class="info-card domain-public" data-domain="public" data-group="" data-scenario="" data-text="项目实施 里程碑 需求确认 培训 验收 交付">
             <div class="card-tags">
-              <span class="card-tag domain-public">公域</span>
+              <span class="card-tag domain-public">通用</span>
               <span class="card-tag customer-group">全客群</span>
             </div>
             <div class="card-body">
@@ -1823,7 +1819,7 @@
       <div class="modal-section">
         <div class="modal-section-label">所属域</div>
         <div class="modal-section-content">
-          <span class="card-tag domain-public">公域</span>
+          <span class="card-tag domain-public">通用</span>
           <span class="card-tag customer-group">全客群</span>
         </div>
       </div>
@@ -1879,24 +1875,72 @@
   </div>
 </div>
 
+<!-- Mail Modal -->
+<div class="modal-overlay" id="mailOverlay" onclick="closeMailModal(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="width:560px;">
+    <div class="modal-header">
+      <div class="modal-title">📧 发送邮件</div>
+      <span class="modal-close" onclick="closeMailModal()">✕</span>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <div class="modal-section-label">收件人</div>
+        <input type="text" id="mailTo" placeholder="多个收件人用分号分隔，如 zhangsan@cebbank.com;lisi@cebbank.com"
+          style="width:100%;padding:8px 12px;border:1px solid #d8d4ca;border-radius:6px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">主题</div>
+        <input type="text" id="mailSubject"
+          style="width:100%;padding:8px 12px;border:1px solid #d8d4ca;border-radius:6px;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-label">正文（根据当前筛选结果自动生成，可编辑）</div>
+        <textarea id="mailBody" rows="10"
+          style="width:100%;padding:10px 12px;border:1px solid #d8d4ca;border-radius:6px;font-size:12.5px;font-family:inherit;outline:none;box-sizing:border-box;line-height:1.6;resize:vertical;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="card-action-btn" onclick="closeMailModal()">取消</button>
+      <button class="card-action-btn primary" onclick="sendMail()">发送</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ================================================================
-   DATA: 招投标信息推送
+   DATA: 招投标信息检索
 ================================================================ */
 const infoData = [
-  { title: 'XX市财政局2026-2027年度国库集中支付代理银行资格项目', keywords: '国库集中支付、财政、代理资格', group: '政府及财税', branch: '杭州分行', publishDate: '2026-08-12', deadline: '2026-08-26', participate: '已参与', result: '待开标' },
-  { title: 'XX省社会保险基金定期存款存放银行资格遴选项目', keywords: '社保基金、定期存款、资格遴选', group: '社保及公共事业', branch: '北京分行', publishDate: '2026-08-10', deadline: '2026-08-22', participate: '已参与', result: '待开标' },
-  { title: 'XX市住房公积金管理中心新增开户银行入围项目', keywords: '公积金、新增开户、入围', group: '住建', branch: '济南分行', publishDate: '2026-08-06', deadline: '2026-08-19', participate: '已参与', result: '中标' },
-  { title: 'XX监狱企业集团金融服务合作银行遴选项目', keywords: '监狱企业、金融服务、集团客户', group: '部队及公检法', branch: '南京分行', publishDate: '2026-08-04', deadline: '2026-08-18', participate: '待定', result: '—' },
-  { title: 'XX市教育局智慧校园统一缴费平台合作银行项目', keywords: '智慧校园、云缴费、教育收费', group: '科教文体', branch: '成都分行', publishDate: '2026-08-01', deadline: '2026-08-15', participate: '已参与', result: '未中标' },
-  { title: 'XX省烟草公司卷烟结算资金管理合作银行项目', keywords: '烟草、结算、资金管理', group: '烟草', branch: '昆明分行', publishDate: '2026-07-29', deadline: '2026-08-12', participate: '已参与', result: '中标' },
-  { title: 'XX市住宅专项维修资金专户管理银行招标项目', keywords: '维修资金、专户、物业', group: '住建', branch: '上海分行', publishDate: '2026-07-26', deadline: '2026-08-09', participate: '未参与', result: '—' },
-  { title: 'XX市医疗保障局医保基金归集银行遴选项目', keywords: '医保基金、归集、医疗保障', group: '医疗卫生', branch: '广州分行', publishDate: '2026-07-23', deadline: '2026-08-06', participate: '已参与', result: '未中标' },
-  { title: 'XX市财政局非税收入代收银行资格项目', keywords: '非税收入、代收、财政', group: '政府及财税', branch: '郑州分行', publishDate: '2026-07-20', deadline: '2026-08-03', participate: '已参与', result: '中标' },
-  { title: 'XX区养老机构预收费资金监管银行遴选项目', keywords: '养老、预收费、资金监管', group: '社保及公共事业', branch: '北京分行', publishDate: '2026-07-16', deadline: '2026-07-31', participate: '已参与', result: '中标' },
-  { title: 'XX市城建投资集团专项资金管理服务项目', keywords: '城建、专项资金、投资集团', group: '住建', branch: '深圳分行', publishDate: '2026-07-14', deadline: '2026-07-29', participate: '已参与', result: '中标' },
-  { title: 'XX市文化旅游集团票务资金结算银行项目', keywords: '文旅、票务、资金结算', group: '科教文体', branch: '南京分行', publishDate: '2026-07-11', deadline: '2026-07-25', participate: '未参与', result: '—' }
+  { title: 'XX市财政局2026-2027年度国库集中支付代理银行资格项目', keywords: '国库集中支付、财政、代理资格', group: '政府及财税', province: '浙江省', city: '杭州市', district: '西湖区', publishDate: '2026-08-12', deadline: '2026-08-26', participate: '已参与', result: '待开标' },
+  { title: 'XX省社会保险基金定期存款存放银行资格遴选项目', keywords: '社保基金、定期存款、资格遴选', group: '社保及公共事业', province: '北京市', city: '北京市', district: '海淀区', publishDate: '2026-08-10', deadline: '2026-08-22', participate: '已参与', result: '待开标' },
+  { title: 'XX市住房公积金管理中心新增开户银行入围项目', keywords: '公积金、新增开户、入围', group: '住建', province: '山东省', city: '济南市', district: '历下区', publishDate: '2026-08-06', deadline: '2026-08-19', participate: '已参与', result: '中标' },
+  { title: 'XX监狱企业集团金融服务合作银行遴选项目', keywords: '监狱企业、金融服务、集团客户', group: '部队及公检法', province: '江苏省', city: '南京市', district: '鼓楼区', publishDate: '2026-08-04', deadline: '2026-08-18', participate: '待定', result: '—' },
+  { title: 'XX市教育局智慧校园统一缴费平台合作银行项目', keywords: '智慧校园、云缴费、教育收费', group: '科教文体', province: '四川省', city: '成都市', district: '锦江区', publishDate: '2026-08-01', deadline: '2026-08-15', participate: '已参与', result: '未中标' },
+  { title: 'XX省烟草公司卷烟结算资金管理合作银行项目', keywords: '烟草、结算、资金管理', group: '烟草', province: '云南省', city: '昆明市', district: '五华区', publishDate: '2026-07-29', deadline: '2026-08-12', participate: '已参与', result: '中标' },
+  { title: 'XX市住宅专项维修资金专户管理银行招标项目', keywords: '维修资金、专户、物业', group: '住建', province: '上海市', city: '上海市', district: '浦东新区', publishDate: '2026-07-26', deadline: '2026-08-09', participate: '未参与', result: '—' },
+  { title: 'XX市医疗保障局医保基金归集银行遴选项目', keywords: '医保基金、归集、医疗保障', group: '医疗卫生', province: '广东省', city: '广州市', district: '天河区', publishDate: '2026-07-23', deadline: '2026-08-06', participate: '已参与', result: '未中标' },
+  { title: 'XX市财政局非税收入代收银行资格项目', keywords: '非税收入、代收、财政', group: '政府及财税', province: '河南省', city: '郑州市', district: '金水区', publishDate: '2026-07-20', deadline: '2026-08-03', participate: '已参与', result: '中标' },
+  { title: 'XX区养老机构预收费资金监管银行遴选项目', keywords: '养老、预收费、资金监管', group: '社保及公共事业', province: '北京市', city: '北京市', district: '朝阳区', publishDate: '2026-07-16', deadline: '2026-07-31', participate: '已参与', result: '中标' },
+  { title: 'XX市城建投资集团专项资金管理服务项目', keywords: '城建、专项资金、投资集团', group: '住建', province: '广东省', city: '深圳市', district: '福田区', publishDate: '2026-07-14', deadline: '2026-07-29', participate: '已参与', result: '中标' },
+  { title: 'XX市文化旅游集团票务资金结算银行项目', keywords: '文旅、票务、资金结算', group: '科教文体', province: '江苏省', city: '南京市', district: '建邺区', publishDate: '2026-07-11', deadline: '2026-07-25', participate: '未参与', result: '—' }
 ];
+
+/* 行政区划数据（省→市→区县，最小到区县级） */
+const regionData = {
+  '北京市': { '北京市': ['东城区','西城区','朝阳区','海淀区','丰台区','石景山区'] },
+  '上海市': { '上海市': ['黄浦区','徐汇区','静安区','长宁区','浦东新区'] },
+  '广东省': { '广州市': ['天河区','越秀区','海珠区','荔湾区'], '深圳市': ['福田区','南山区','罗湖区','宝安区'], '珠海市': ['香洲区'] },
+  '浙江省': { '杭州市': ['西湖区','上城区','拱墅区','滨江区'], '宁波市': ['海曙区','鄞州区'] },
+  '江苏省': { '南京市': ['玄武区','鼓楼区','建邺区','秦淮区'], '苏州市': ['姑苏区','虎丘区'] },
+  '山东省': { '济南市': ['历下区','市中区','槐荫区','天桥区'], '青岛市': ['市南区','市北区','黄岛区'] },
+  '河南省': { '郑州市': ['金水区','中原区','二七区','管城区'] },
+  '四川省': { '成都市': ['锦江区','青羊区','武侯区','成华区','高新区'] },
+  '云南省': { '昆明市': ['五华区','盘龙区','官渡区','西山区'] },
+  '湖北省': { '武汉市': ['江岸区','武昌区','洪山区','汉阳区'] },
+  '湖南省': { '长沙市': ['芙蓉区','岳麓区','天心区','开福区'] },
+  '陕西省': { '西安市': ['新城区','碑林区','雁塔区','未央区'] },
+  '辽宁省': { '沈阳市': ['和平区','沈河区','铁西区'], '大连市': ['中山区','沙河口区'] }
+};
 
 /* ================================================================
    DATA: 场景模板库（来自业务处室整理的标准化模块 Excel）
@@ -1908,67 +1952,67 @@ const templateData = {
       {
         name: '代理国库集中支付', title: '代理国库集中支付投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['国库管理相关业务服务优势'] },
-          { name: '代理国库业务处理流程', tag: '场景域', content: ['业务处理的基本流程'] },
-          { name: '账户开设与管理', tag: '场景域', content: ['设置会计科目和专户核算', '账户开立、变更和撤销的处理手续', '预留印鉴的管理'] },
-          { name: '资金支付的措施', tag: '场景域', content: ['系统保障措施', '制度保障措施', '人员机构保障措施', '公务卡业务服务保障措施'] },
-          { name: '信息反馈的措施和手段', tag: '公域+客群域', content: ['财政国库集中支付业务系统凭证信息反馈', '数据报表反馈', '动态实时监控反馈', '信息查询', '其他反馈与对账'] },
-          { name: '代理国库支付业务信息系统建设措施', tag: '公域+场景域', content: ['我行系统建设介绍', '代理中央财政国库集中支付（预算一体化）业务体系', '行内核心业务系统支撑', '与行外系统接口'] },
-          { name: '应急预案和紧急支付业务处理程序', tag: '公域+场景域', content: ['代理国库集中支付业务专项应急预案', '运营中断事件应急处置工作流程', '组织架构', '应急响应', '信息系统紧急事件处理方案', '系统灾备预案'] },
-          { name: '风险控制措施', tag: '公域', content: ['法律法规和内控机制', '监督检查机制', '核心业务及交易权限控制', '科技风险管理控制', '营业场所安全管理', '系统灾备建设'] },
-          { name: '组织管理及协调机制', tag: '公域', content: ['专门业务管理机构及操作部门', '专门业务经办柜台和岗位', '专项业务培训', '业务监督管理体系', '问题投诉受理渠道'] },
-          { name: '代理业务服务承诺', tag: '公域+客群域', content: ['代理中央财政集中支付业务服务承诺', '特色业务服务承诺'] },
-          { name: '保密措施', tag: '公域', content: ['客户信息保密措施', '客户资料档案管理', '系统安全技术保障'] },
-          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['国库管理相关业务服务优势'] },
+          { name: '代理国库业务处理流程', tag: '场景', content: ['业务处理的基本流程'] },
+          { name: '账户开设与管理', tag: '场景', content: ['设置会计科目和专户核算', '账户开立、变更和撤销的处理手续', '预留印鉴的管理'] },
+          { name: '资金支付的措施', tag: '场景', content: ['系统保障措施', '制度保障措施', '人员机构保障措施', '公务卡业务服务保障措施'] },
+          { name: '信息反馈的措施和手段', tag: '客群', content: ['财政国库集中支付业务系统凭证信息反馈', '数据报表反馈', '动态实时监控反馈', '信息查询', '其他反馈与对账'] },
+          { name: '代理国库支付业务信息系统建设措施', tag: '场景', content: ['我行系统建设介绍', '代理中央财政国库集中支付（预算一体化）业务体系', '行内核心业务系统支撑', '与行外系统接口'] },
+          { name: '应急预案和紧急支付业务处理程序', tag: '场景', content: ['代理国库集中支付业务专项应急预案', '运营中断事件应急处置工作流程', '组织架构', '应急响应', '信息系统紧急事件处理方案', '系统灾备预案'] },
+          { name: '风险控制措施', tag: '通用', content: ['法律法规和内控机制', '监督检查机制', '核心业务及交易权限控制', '科技风险管理控制', '营业场所安全管理', '系统灾备建设'] },
+          { name: '组织管理及协调机制', tag: '通用', content: ['专门业务管理机构及操作部门', '专门业务经办柜台和岗位', '专项业务培训', '业务监督管理体系', '问题投诉受理渠道'] },
+          { name: '代理业务服务承诺', tag: '客群', content: ['代理中央财政集中支付业务服务承诺', '特色业务服务承诺'] },
+          { name: '保密措施', tag: '通用', content: ['客户信息保密措施', '客户资料档案管理', '系统安全技术保障'] },
+          { name: '其他', tag: '通用', content: ['如需，例：xxxx'] }
         ]
       },
       {
         name: '代理非税', title: '代理财政非税收入收缴业务投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['代理非税相关业务服务优势'] },
-          { name: '服务方案', tag: '客群域+场景域', content: ['业务经验', '产品体系', '保障措施', '服务承诺'] },
-          { name: '运营组织措施', tag: '公域+场景域', content: ['业务流程设计', '机构设置', '账户管理', '人员配置', '资金投入'] },
-          { name: '渠道措施建设', tag: '客群域', content: ['线下营业网点建设情况', '线上缴费平台建设情况'] },
-          { name: '风险防控措施', tag: '公域', content: ['系统运行', '保密管理', '应急机制建设', '信息科技风险管理'] },
-          { name: '管理考核措施', tag: '公域', content: ['服务承诺', '制度保障措施'] },
-          { name: '荣誉与奖项', tag: '公域', content: [] },
-          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['代理非税相关业务服务优势'] },
+          { name: '服务方案', tag: '客群+场景', content: ['业务经验', '产品体系', '保障措施', '服务承诺'] },
+          { name: '运营组织措施', tag: '通用+场景', content: ['业务流程设计', '机构设置', '账户管理', '人员配置', '资金投入'] },
+          { name: '渠道措施建设', tag: '客群', content: ['线下营业网点建设情况', '线上缴费平台建设情况'] },
+          { name: '风险防控措施', tag: '通用', content: ['系统运行', '保密管理', '应急机制建设', '信息科技风险管理'] },
+          { name: '管理考核措施', tag: '通用', content: ['服务承诺', '制度保障措施'] },
+          { name: '荣誉与奖项', tag: '通用', content: [] },
+          { name: '其他', tag: '通用', content: ['如需，例：xxxx'] }
         ]
       },
       {
         name: '专项债', title: '专项债投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['专项债业务服务优势'] },
-          { name: '项目初审与筛选', tag: '场景域', content: ['发行前项目初审与筛选'] },
-          { name: '收益与融资平衡方案', tag: '场景域', content: ['协助编写审核拟发行项目收益和融资平衡方案'] },
-          { name: '披露性文件编写', tag: '场景域', content: ['统筹协调中介机构完成其他披露性文件编写'] },
-          { name: '材料审核', tag: '场景域', content: ['对项目单位申请材料进行审核并提出专业性修改意见'] },
-          { name: '定稿文件', tag: '场景域', content: ['按照时间进度要求打包、整理挂网披露定稿文件'] },
-          { name: '工作进度安排', tag: '公域', content: [] },
-          { name: '跟踪服务', tag: '公域', content: [] },
-          { name: '系统保障措施', tag: '公域', content: [] },
-          { name: '制度建设及内部管理', tag: '公域', content: [] },
-          { name: '人员机构设置', tag: '公域', content: [] },
-          { name: '合规经营', tag: '公域', content: [] },
-          { name: '服务承诺', tag: '公域', content: [] },
-          { name: '保密措施', tag: '公域', content: [] },
-          { name: '其他', tag: '公域', content: ['如需，例：xxxx'] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['专项债业务服务优势'] },
+          { name: '项目初审与筛选', tag: '场景', content: ['发行前项目初审与筛选'] },
+          { name: '收益与融资平衡方案', tag: '场景', content: ['协助编写审核拟发行项目收益和融资平衡方案'] },
+          { name: '披露性文件编写', tag: '场景', content: ['统筹协调中介机构完成其他披露性文件编写'] },
+          { name: '材料审核', tag: '场景', content: ['对项目单位申请材料进行审核并提出专业性修改意见'] },
+          { name: '定稿文件', tag: '场景', content: ['按照时间进度要求打包、整理挂网披露定稿文件'] },
+          { name: '工作进度安排', tag: '通用', content: [] },
+          { name: '跟踪服务', tag: '通用', content: [] },
+          { name: '系统保障措施', tag: '通用', content: [] },
+          { name: '制度建设及内部管理', tag: '通用', content: [] },
+          { name: '人员机构设置', tag: '通用', content: [] },
+          { name: '合规经营', tag: '通用', content: [] },
+          { name: '服务承诺', tag: '通用', content: [] },
+          { name: '保密措施', tag: '通用', content: [] },
+          { name: '其他', tag: '通用', content: ['如需，例：xxxx'] }
         ]
       },
       {
         name: '国库现金定期存款', title: '国库现金管理定期存款商业银行投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['国库现金相关业务服务优势'] },
-          { name: '服务财政情况', tag: '客群域', content: ['代理地方财政集中支付情况', '代理地方财政非税收入缴纳情况', '地方债承销情况'] },
-          { name: '运营组织措施', tag: '公域+场景域', content: [] },
-          { name: '渠道措施建设', tag: '客群域', content: [] },
-          { name: '风险防控措施', tag: '公域', content: [] },
-          { name: '荣誉与奖项', tag: '公域', content: [] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['国库现金相关业务服务优势'] },
+          { name: '服务财政情况', tag: '客群', content: ['代理地方财政集中支付情况', '代理地方财政非税收入缴纳情况', '地方债承销情况'] },
+          { name: '运营组织措施', tag: '通用+场景', content: [] },
+          { name: '渠道措施建设', tag: '客群', content: [] },
+          { name: '风险防控措施', tag: '通用', content: [] },
+          { name: '荣誉与奖项', tag: '通用', content: [] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -1980,23 +2024,23 @@ const templateData = {
       {
         name: '物业维修资金', title: '物业维修资金投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['物业维修资金相关业务服务优势'] },
-          { name: '物业维修资金金融服务方案', tag: '场景域', content: ['服务目标、范围和任务', '服务方案', '维修资金配套服务', '服务团队组织安排', '工作流程、进度计划及保证措施', '质量保证措施（保密、印鉴管理等）', '品牌现金管理服务'] },
-          { name: '风险防控措施', tag: '公域', content: [] },
-          { name: '荣誉与奖项', tag: '公域', content: [] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['物业维修资金相关业务服务优势'] },
+          { name: '物业维修资金金融服务方案', tag: '场景', content: ['服务目标、范围和任务', '服务方案', '维修资金配套服务', '服务团队组织安排', '工作流程、进度计划及保证措施', '质量保证措施（保密、印鉴管理等）', '品牌现金管理服务'] },
+          { name: '风险防控措施', tag: '通用', content: [] },
+          { name: '荣誉与奖项', tag: '通用', content: [] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       },
       {
         name: '住房公积金新增开户银行', title: '住房公积金管理中心新增开户银行投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['住房公积金管理中心新增开户银行相关业务服务优势'] },
-          { name: '内部控制', tag: '公域', content: ['机构与人员配置', '内控制度'] },
-          { name: '信息系统建设', tag: '公域', content: ['系统建设', '科技能力情况', '安全运营', '科技创新', '服务承诺'] },
-          { name: '创新特色业务', tag: '场景域', content: ['专属账户管理服务', '掌上公积金渠道建设'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['住房公积金管理中心新增开户银行相关业务服务优势'] },
+          { name: '内部控制', tag: '通用', content: ['机构与人员配置', '内控制度'] },
+          { name: '信息系统建设', tag: '通用', content: ['系统建设', '科技能力情况', '安全运营', '科技创新', '服务承诺'] },
+          { name: '创新特色业务', tag: '场景', content: ['专属账户管理服务', '掌上公积金渠道建设'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2007,16 +2051,16 @@ const templateData = {
       {
         name: '烟草行业', title: '烟草行业投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['烟草行业相关业务服务优势'] },
-          { name: '项目解决与实施方案', tag: '公域', content: [] },
-          { name: '服务和人员配置', tag: '公域', content: ['总行机构部', '分行部门', '支行'] },
-          { name: '服务内容', tag: '客群域+场景域', content: ['基础服务', '日常服务', '系统建设服务', '利率报价服务', '普惠金融服务'] },
-          { name: '资金安全性保障', tag: '公域+客群域', content: ['系统对接及账户管理服务承诺', '数据信息安全保障'] },
-          { name: '服务履约情况', tag: '公域', content: ['服务小组', '保密协议', '内控管理', '紧急预案'] },
-          { name: '招标人需求响应度', tag: '公域', content: [] },
-          { name: '其他增值服务说明', tag: '客群域', content: ['电子烟交易管理结算服务', '公司员工专属服务', '党建信息化服务', '企业年金服务', '云缴费', '阳光e结算', '投行业务'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['烟草行业相关业务服务优势'] },
+          { name: '项目解决与实施方案', tag: '通用', content: [] },
+          { name: '服务和人员配置', tag: '通用', content: ['总行机构部', '分行部门', '支行'] },
+          { name: '服务内容', tag: '客群+场景', content: ['基础服务', '日常服务', '系统建设服务', '利率报价服务', '普惠金融服务'] },
+          { name: '资金安全性保障', tag: '通用+客群', content: ['系统对接及账户管理服务承诺', '数据信息安全保障'] },
+          { name: '服务履约情况', tag: '通用', content: ['服务小组', '保密协议', '内控管理', '紧急预案'] },
+          { name: '招标人需求响应度', tag: '通用', content: [] },
+          { name: '其他增值服务说明', tag: '客群', content: ['电子烟交易管理结算服务', '公司员工专属服务', '党建信息化服务', '企业年金服务', '云缴费', '阳光e结算', '投行业务'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2027,14 +2071,14 @@ const templateData = {
       {
         name: '教育行业', title: '教育行业投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['教育行业相关业务服务优势'] },
-          { name: '合作案例', tag: '客群域', content: [] },
-          { name: '专属综合金融服务方案', tag: '客群域', content: ['对公金融服务', '零售金融服务'] },
-          { name: '云缴费服务', tag: '客群域', content: ['业务介绍', '服务模式', '行业云'] },
-          { name: '信息化建设服务', tag: '客群域', content: ['智慧校园服务', '高校场景化统一收入结算管理服务平台', '智慧食堂'] },
-          { name: '战略合作支持', tag: '客群域', content: ['校友会服务', '银校服务', '文旅及会议会展服务'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['教育行业相关业务服务优势'] },
+          { name: '合作案例', tag: '客群', content: [] },
+          { name: '专属综合金融服务方案', tag: '客群', content: ['对公金融服务', '零售金融服务'] },
+          { name: '云缴费服务', tag: '客群', content: ['业务介绍', '服务模式', '行业云'] },
+          { name: '信息化建设服务', tag: '客群', content: ['智慧校园服务', '高校场景化统一收入结算管理服务平台', '智慧食堂'] },
+          { name: '战略合作支持', tag: '客群', content: ['校友会服务', '银校服务', '文旅及会议会展服务'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2045,12 +2089,12 @@ const templateData = {
       {
         name: '医疗卫生行业', title: '医疗卫生行业投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['医疗卫生行业相关业务服务优势'] },
-          { name: '医疗卫生行业金融服务方案', tag: '客群域', content: ['对公金融服务', '零售金融服务'] },
-          { name: '金融科技服务', tag: '公域', content: ['光大云缴费', '金融科技实力保障'] },
-          { name: '服务承诺', tag: '公域', content: ['服务团队', '服务承诺书'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['医疗卫生行业相关业务服务优势'] },
+          { name: '医疗卫生行业金融服务方案', tag: '客群', content: ['对公金融服务', '零售金融服务'] },
+          { name: '金融科技服务', tag: '通用', content: ['光大云缴费', '金融科技实力保障'] },
+          { name: '服务承诺', tag: '通用', content: ['服务团队', '服务承诺书'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2061,15 +2105,15 @@ const templateData = {
       {
         name: '监狱企业集团', title: '监狱企业集团投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['监狱企业集团投标相关业务服务优势'] },
-          { name: '日常银行服务', tag: '公域+客群域', content: ['资金汇划清算', '代理国库集中支付业务经验丰富', '日常业务办理'] },
-          { name: '多渠道融资服务', tag: '公域+客群域', content: ['非标专项债服务', '传统授信支持业务', '理财非标业务服务', '投行业务融资服务'] },
-          { name: '多元化投资服务', tag: '公域+客群域', content: [] },
-          { name: '信息化平台服务', tag: '客群域', content: ['阳光金管家'] },
-          { name: '其他增值服务', tag: '客群域', content: ['光大购精彩', '代购宝平台服务'] },
-          { name: '资金安全保障方案', tag: '公域', content: ['组织领导机制', '数据信息安全', '紧急需求响应机制'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['监狱企业集团投标相关业务服务优势'] },
+          { name: '日常银行服务', tag: '通用+客群', content: ['资金汇划清算', '代理国库集中支付业务经验丰富', '日常业务办理'] },
+          { name: '多渠道融资服务', tag: '通用+客群', content: ['非标专项债服务', '传统授信支持业务', '理财非标业务服务', '投行业务融资服务'] },
+          { name: '多元化投资服务', tag: '通用+客群', content: [] },
+          { name: '信息化平台服务', tag: '客群', content: ['阳光金管家'] },
+          { name: '其他增值服务', tag: '客群', content: ['光大购精彩', '代购宝平台服务'] },
+          { name: '资金安全保障方案', tag: '通用', content: ['组织领导机制', '数据信息安全', '紧急需求响应机制'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2080,24 +2124,24 @@ const templateData = {
       {
         name: '社保基金定期存放', title: '社会保险基金定期存款存放银行资格投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['社保基金定期存放相关业务服务优势'] },
-          { name: '服务承诺', tag: '公域+场景域', content: ['服务协议执行承诺', '利率执行承诺', '质押债券的承诺'] },
-          { name: '社保类业务经验', tag: '客群域', content: [] },
-          { name: '相关案例', tag: '客群域', content: [] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['社保基金定期存放相关业务服务优势'] },
+          { name: '服务承诺', tag: '通用+场景', content: ['服务协议执行承诺', '利率执行承诺', '质押债券的承诺'] },
+          { name: '社保类业务经验', tag: '客群', content: [] },
+          { name: '相关案例', tag: '客群', content: [] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       },
       {
         name: '养老金预收费', title: '养老机构预收费银行存款项目投标模板',
         modules: [
-          { name: '投标单位资质', tag: '公域', content: ['集团\\银行\\xx分行'] },
-          { name: '业务概述', tag: '客群域', content: ['养老金预收费管理相关业务服务优势'] },
-          { name: '资金监管平台服务方案', tag: '场景域', content: ['行业政策及发展规划', '服务方案'] },
-          { name: '专属金融服务', tag: '客群域+场景域', content: ['智慧养老建设服务方案', '养老机构融资服务方案'] },
-          { name: '项目实施方案', tag: '公域', content: ['项目实施措施', '突发事件处理机制及预案', '信息保密措施'] },
-          { name: '服务团队', tag: '公域', content: ['项目负责单位及团队承诺书', '团队组成情况', '团队响应方案'] },
-          { name: '其他', tag: '公域', content: [] }
+          { name: '投标单位资质', tag: '通用', content: ['集团\\银行\\xx分行'] },
+          { name: '业务概述', tag: '客群', content: ['养老金预收费管理相关业务服务优势'] },
+          { name: '资金监管平台服务方案', tag: '场景', content: ['行业政策及发展规划', '服务方案'] },
+          { name: '专属金融服务', tag: '客群+场景', content: ['智慧养老建设服务方案', '养老机构融资服务方案'] },
+          { name: '项目实施方案', tag: '通用', content: ['项目实施措施', '突发事件处理机制及预案', '信息保密措施'] },
+          { name: '服务团队', tag: '通用', content: ['项目负责单位及团队承诺书', '团队组成情况', '团队响应方案'] },
+          { name: '其他', tag: '通用', content: [] }
         ]
       }
     ]
@@ -2137,7 +2181,7 @@ function syncSidebar(pageId) {
 }
 
 /* ================================================================
-   Page 1: 招投标信息推送
+   Page 1: 招投标信息检索
 ================================================================ */
 let dateSortDir = 'desc';
 
@@ -2164,14 +2208,18 @@ function resultBadge(v) {
 function filterInfo() {
   const search = document.getElementById('infoSearch').value.toLowerCase();
   const group = document.getElementById('infoFilterGroup').value;
-  const branch = document.getElementById('infoFilterBranch').value;
+  const province = document.getElementById('infoFilterProvince').value;
+  const city = document.getElementById('infoFilterCity').value;
+  const district = document.getElementById('infoFilterDistrict').value;
   const part = document.getElementById('infoFilterParticipate').value;
   const result = document.getElementById('infoFilterResult').value;
 
   let rows = infoData.filter(r => {
     if (search && !r.title.toLowerCase().includes(search) && !r.keywords.toLowerCase().includes(search)) return false;
     if (group && r.group !== group) return false;
-    if (branch && r.branch !== branch) return false;
+    if (province && r.province !== province) return false;
+    if (city && r.city !== city) return false;
+    if (district && r.district !== district) return false;
     if (part && r.participate !== part) return false;
     if (result && r.result !== result) return false;
     return true;
@@ -2191,7 +2239,7 @@ function filterInfo() {
         <td class="title-cell">${r.title}</td>
         <td class="kw-cell">${r.keywords}</td>
         <td><span class="group-mini-tag">${r.group}</span></td>
-        <td style="white-space:nowrap;">${r.branch}</td>
+        <td style="white-space:nowrap;">${r.province} / ${r.city} / ${r.district}</td>
         <td class="date-cell">${r.publishDate}</td>
         <td class="date-cell">${r.deadline}</td>
         <td>${participateBadge(r.participate)}</td>
@@ -2210,13 +2258,106 @@ function filterInfo() {
   const wonRate = participated > 0 ? Math.round(won / participated * 100) + '%' : '—';
 
   document.getElementById('infoStats').innerHTML = `
-    <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">推送信息（条）</div></div>
+    <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">检索结果（条）</div></div>
     <div class="stat-card blue"><div class="stat-value">${participated}</div><div class="stat-label">已参与投标</div></div>
     <div class="stat-card"><div class="stat-value">${pending}</div><div class="stat-label">待定</div></div>
     <div class="stat-card"><div class="stat-value">${notPart}</div><div class="stat-label">未参与</div></div>
     <div class="stat-card green"><div class="stat-value">${won}</div><div class="stat-label">中标（个）</div></div>
     <div class="stat-card accent"><div class="stat-value">${wonRate}</div><div class="stat-label">已参与中标率</div></div>
   `;
+}
+
+/* ===== 行政区三级联动 ===== */
+function initRegionSelectors() {
+  const provSel = document.getElementById('infoFilterProvince');
+  Object.keys(regionData).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    provSel.appendChild(opt);
+  });
+}
+
+function onProvinceChange() {
+  const prov = document.getElementById('infoFilterProvince').value;
+  const citySel = document.getElementById('infoFilterCity');
+  const distSel = document.getElementById('infoFilterDistrict');
+  citySel.innerHTML = '<option value="">全部城市</option>';
+  distSel.innerHTML = '<option value="">全部区县</option>';
+  if (prov && regionData[prov]) {
+    Object.keys(regionData[prov]).forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      citySel.appendChild(opt);
+    });
+  }
+  filterInfo();
+}
+
+function onCityChange() {
+  const prov = document.getElementById('infoFilterProvince').value;
+  const city = document.getElementById('infoFilterCity').value;
+  const distSel = document.getElementById('infoFilterDistrict');
+  distSel.innerHTML = '<option value="">全部区县</option>';
+  if (prov && city && regionData[prov] && regionData[prov][city]) {
+    regionData[prov][city].forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      distSel.appendChild(opt);
+    });
+  }
+  filterInfo();
+}
+
+/* ===== 发送邮件功能 ===== */
+function openMailModal() {
+  // 按当前筛选条件统计结果，生成默认正文
+  const search = document.getElementById('infoSearch').value;
+  const province = document.getElementById('infoFilterProvince').value;
+  const city = document.getElementById('infoFilterCity').value;
+  const district = document.getElementById('infoFilterDistrict').value;
+  let rows = infoData.filter(r => {
+    if (search && !r.title.includes(search) && !r.keywords.includes(search)) return false;
+    if (province && r.province !== province) return false;
+    if (city && r.city !== city) return false;
+    if (district && r.district !== district) return false;
+    return true;
+  });
+  const condParts = [search, province, city, district].filter(Boolean).join(' · ') || '全部信息';
+  const listText = rows.slice(0, 10).map((r, i) =>
+    `${i + 1}. ${r.title}（${r.province}${r.city}${r.district}，截止${r.deadline}）`
+  ).join('\n');
+
+  document.getElementById('mailSubject').value = `【IZTB】招投标信息推送（${rows.length}条）`;
+  document.getElementById('mailBody').value =
+    `筛选条件：${condParts}\n共 ${rows.length} 条信息：\n\n${listText}${rows.length > 10 ? '\n……（更多内容详见平台）' : ''}\n\n——由招投标全流程服务平台（IZTB）自动生成`;
+  document.getElementById('mailOverlay').classList.add('show');
+}
+
+function closeMailModal(e) {
+  if (!e || e.target.id === 'mailOverlay' || (e.target.classList && e.target.classList.contains('modal-close'))) {
+    document.getElementById('mailOverlay').classList.remove('show');
+  }
+}
+
+function sendMail() {
+  const to = document.getElementById('mailTo').value.trim();
+  if (!to) { alert('请填写收件人邮箱'); return; }
+  closeMailModal();
+  showToast(`📧 邮件已发送至 ${to}（演示）`);
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:#1a2332;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;z-index:999;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:opacity .3s;opacity:0;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2600);
 }
 
 /* ================================================================
@@ -2227,12 +2368,12 @@ let currentScenario = 0;
 
 function tagToClass(tag) {
   const map = {
-    '公域': 'domain-public',
-    '客群域': 'domain-group',
-    '场景域': 'domain-scene',
-    '公域+客群域': 'domain-mix-pg',
-    '公域+场景域': 'domain-mix-ps',
-    '客群域+场景域': 'domain-mix-gs'
+    '通用': 'domain-public',
+    '客群': 'domain-group',
+    '场景': 'domain-scene',
+    '通用+客群': 'domain-mix-pg',
+    '通用+场景': 'domain-mix-ps',
+    '客群+场景': 'domain-mix-gs'
   };
   return map[tag] || 'domain-mix';
 }
@@ -2294,9 +2435,9 @@ function renderTemplate() {
       ${legendExtra}
     </div>
     <div class="domain-legend">
-      <div class="domain-legend-item"><span class="domain-dot public"></span> 公域（全标书通用）</div>
-      <div class="domain-legend-item"><span class="domain-dot group"></span> 客群域（该客群通用）</div>
-      <div class="domain-legend-item"><span class="domain-dot scene"></span> 场景域（本场景专用）</div>
+      <div class="domain-legend-item"><span class="domain-dot public"></span> 通用（全标书通用）</div>
+      <div class="domain-legend-item"><span class="domain-dot group"></span> 客群（该客群通用）</div>
+      <div class="domain-legend-item"><span class="domain-dot scene"></span> 场景（本场景专用）</div>
       <div class="domain-legend-item"><span class="domain-dot mix"></span> 组合标签（虚线边框，跨域复用）</div>
     </div>`;
 
@@ -2487,6 +2628,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 /* ================================================================
    Init
 ================================================================ */
+initRegionSelectors();
 filterInfo();
 renderGroupSelector();
 renderScenarioSelector();
